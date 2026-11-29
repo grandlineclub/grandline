@@ -201,8 +201,19 @@
     }
     /* ที่นั่ง = ปุ่มวงกลม แสดงตัวย่อชื่อ */
     /* ปุ่ม Buy in สีส้ม ใต้โต๊ะ */
+    .table-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+    .table-actions button { margin: 0; }
+    /* ปุ่มเล่นใหม่ สีแดง */
+    #newGameBtn {
+      font-size: 20px; padding: 12px 26px; border-radius: 999px;
+      background: linear-gradient(180deg, #e74c3c 0%, #a02518 100%);
+      border: 2px solid #ff9a8f; color: #fff;
+      box-shadow: 0 5px 0 #5a120a, 0 0 16px rgba(231,76,60,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    #newGameBtn:hover { background: linear-gradient(180deg, #f0604f 0%, #b52d1e 100%); }
+    #newGameBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #5a120a, inset 0 1px 0 rgba(255,255,255,0.2); }
     #buyInBtn {
-      display: block; margin: 14px auto 0; min-width: 220px;
+      display: block; min-width: 220px;
       font-size: 26px; padding: 14px 40px; border-radius: 999px;
       background: linear-gradient(180deg, #ffa53d 0%, #e8650c 100%);
       border: 2px solid #ffd08a; color: #fff;
@@ -233,7 +244,7 @@
     }
     .seat:active { transform: translate(-50%, calc(-50% + 3px)); }
     .seat .seat-no { font-size: min(12px, 1.5cqw); font-weight: normal; color: #aaa; }
-    .seat .seat-name { font-size: min(24px, 2.9cqw); letter-spacing: 1px; }
+    .seat .seat-name { font-size: min(22px, 2.7cqw); letter-spacing: 0; white-space: nowrap; max-width: 94%; overflow: hidden; }
     .seat.empty .seat-name { font-size: min(16px, 2cqw); letter-spacing: 0; }
     .seat.empty {
       background: rgba(0,0,0,0.55); border: 2px dashed #555; color: #888;
@@ -276,22 +287,6 @@
     }
     .modal input:focus, .modal select:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 2px rgba(212,175,55,0.3); }
     .modal .modal-error { color: #ff7b7b; min-height: 22px; margin-top: 6px; font-size: 15px; }
-    /* เลือกตัวละคร */
-    .avatar-grid {
-      display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px;   /* 9 ตัว × 4 แถว */
-      padding: 2px;
-    }
-    .avatar-opt {
-      margin: 0; padding: 3px; aspect-ratio: 1; border-radius: 10px; min-width: 0;
-      background: #0b0b0b; border: 2px solid #333; box-shadow: none;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .avatar-opt:hover { background: #1a1a1a; border-color: #d4af37; }
-    .avatar-opt:active { transform: scale(0.94); box-shadow: none; }
-    .avatar-opt.selected { border-color: #2ecc71; background: #10301d; box-shadow: 0 0 12px rgba(46,204,113,0.6); }
-    .avatar-opt:disabled { opacity: .5; cursor: default; }
-    .avatar-opt.selected:disabled { opacity: 1; }
-    .avatar-svg { width: 100%; height: 100%; max-width: 48px; max-height: 48px; display: block; }
 
     .name-hint { font-size: 14px; color: #888; margin-top: 4px; }
     .name-hint.warn { color: #ffb347; }
@@ -318,7 +313,7 @@
       background: rgba(0,0,0,0.6); border: 2px dashed #666; color: #aaa; box-shadow: none;
     }
     .pick-seat:active { transform: translate(-50%, calc(-50% + 2px)); }
-    .pick-seat b { font-size: min(18px, 3.2cqw); }
+    .pick-seat b { font-size: min(16px, 2.9cqw); white-space: nowrap; max-width: 94%; overflow: hidden; }
     .pick-seat:hover:not(:disabled) { border-color: #d4af37; color: #d4af37; }
     .pick-seat:disabled { cursor: not-allowed; border-style: solid; border-color: #333; color: #666; background: #151515; }
     .pick-seat.selected {
@@ -326,6 +321,29 @@
       background: linear-gradient(180deg, #2ecc71 0%, #138a45 100%);
       box-shadow: 0 0 16px rgba(46,204,113,0.7);
     }
+
+    /* ตัวเลือกตัวละคร (แสดงเฉพาะเมื่อ ALLOW_AVATAR_PICK = true) */
+    .avatar-grid { display: grid; gap: 5px; padding: 2px; }
+    .avatar-grid[hidden] { display: none; }
+    .avatar-grid.big { max-width: 380px; }
+    .avatar-opt {
+      margin: 0; padding: 3px; aspect-ratio: 1; border-radius: 10px; min-width: 0;
+      background: #0b0b0b; border: 2px solid #333; box-shadow: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-opt:hover { background: #1a1a1a; border-color: #d4af37; }
+    .avatar-opt:active { transform: scale(0.94); box-shadow: none; }
+    .avatar-opt.selected { border-color: #2ecc71; background: #10301d; box-shadow: 0 0 12px rgba(46,204,113,0.6); }
+    .avatar-opt:disabled { opacity: .5; cursor: default; }
+    .avatar-svg { width: 100%; height: 100%; max-width: 48px; max-height: 48px; display: block; }
+    .avatar-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .avatar-tab {
+      margin: 0; padding: 5px 12px; font-size: 14px; font-weight: normal; border-radius: 999px;
+      background: #0b0b0b; border: 1px solid #333; color: #aaa; box-shadow: none;
+    }
+    .avatar-tab:hover { color: #d4af37; border-color: #d4af37; background: #111; }
+    .avatar-tab:active { transform: none; box-shadow: none; }
+    .avatar-tab.active { color: #111; background: #d4af37; border-color: #d4af37; font-weight: bold; }
 
     .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .modal-actions button { margin: 4px 0; font-size: 18px; padding: 10px 20px; }
@@ -411,7 +429,9 @@
       <div class="dealer-chip" title="Dealer">D</div>
       <div id="seats"></div>
     </div>
-    <button id="buyInBtn" onclick="openAddPlayer('register')">💰 Buy in</button>
+    <div class="table-actions">
+      <button id="buyInBtn" onclick="openAddPlayer('register')">💰 Buy in</button>
+    </div>
     <button id="toggleCountersBtn" onclick="toggleCounters()">⚙ ปรับจำนวนผู้เล่น ▾</button>
   </div>
 
@@ -449,6 +469,11 @@
       <input type="text" inputmode="numeric" id="startingStackInput" value="20000"
              oninput="updateStartingStack()" onblur="formatNumberInput(this)" />
     </div>
+  </div>
+
+  <!-- ปุ่มล้างโต๊ะ (เล่นใหม่) อยู่ล่างสุด -->
+  <div style="text-align:center; margin-top: 28px;">
+    <button id="newGameBtn" onclick="openNewGame()">🧹 ล้างโต๊ะ</button>
   </div>
 
   <audio id="alert60Custom" preload="auto" src="https://media.vocaroo.com/mp3/16W8P5xUjNc5"></audio>
@@ -823,15 +848,14 @@
     const seatPos = (i, g = CLOCK_GEOM) => slotPos(i + 1, g);
     const dealerPos = (g = CLOCK_GEOM) => slotPos(0, g);
 
-    // ตัวย่อชื่อ: หลายคำ = อักษรแรกของ 2 คำแรก (John Smith → JS), คำเดียว = 3 ตัวแรก (Robert → ROB)
+    // ชื่อที่แสดงบนโต๊ะ: ไม่เกิน 4 ตัวอักษร ตัวพิมพ์ใหญ่เสมอ (Robert → ROBE)
+    const SEAT_NAME_MAX = 4;
     function abbr(name) {
-      const words = name.trim().split(/\s+/).filter(Boolean);
-      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-      const w = words[0] || "";
-      return (w.length <= 4 ? w : w.slice(0, 3)).toUpperCase();
+      return name.trim().slice(0, SEAT_NAME_MAX).trim().toUpperCase();
     }
 
-    /* ================= ตัวละครจิบิ 36 แบบ (ชาย 18 / หญิง 18) — วาดด้วย SVG ในโค้ด =================
+    /* ================= ตัวละครจิบิ 76 แบบ — วาดด้วย SVG ในโค้ด =================
+       0–35 ทั่วไป (ชาย 18 / หญิง 18) · 36–75 แนวอนิเมะ 4 แนว แนวละ 10 (ออกแบบใหม่ ไม่ใช่ตัวละครจากเรื่องจริง)
        ประกอบเป็นชั้น: ผม(หลัง) → ตัว/ชุด → หน้า → เครา → ผม(หน้า) → ตา → แก้ม/ปาก/หนวด → หมวก
        skin = สีผิว, hair/hs = สีผม/ทรงผม, shirt = สีเสื้อ, outfit = ของบนตัว, hat = หมวก,
        eyes = dots|glasses|sun|patch, beard/stache = สีเครา/หนวด */
@@ -876,15 +900,52 @@
       { label: "ร็อคเกิร์ล",    g: "f", skin: SK.light, hair: "#e63946", hs: "bob",   shirt: "#1a1a1a", outfit: ["stripes:#7b2ff7"], eyes: "sun", mouth: "grin" },
       { label: "ราชินี",        g: "f", skin: SK.light, hair: "#1e1e1e", hs: "long",  shirt: "#7a1fa2", outfit: ["cape", "ermine"], hat: "crown" },
       { label: "นินจาสาว",      g: "f", skin: SK.light, hair: "#1e1e1e", hs: "ponytail", shirt: "#1a1a1a", hat: "ninjaPink" },
-    ];
 
-    /* ลำดับที่แสดงในหน้าเลือก (9 ตัว × 4 แถว): คู่ชาย-หญิงอาชีพเดียวกันที่เด่นๆ อยู่บนก่อน
-       (เก็บ index เดิมไว้ ตัวละครที่คนเลือกไปแล้วจะไม่เปลี่ยน) */
-    const AVATAR_ORDER = [
-      0, 26, 1, 27, 4, 28, 3, 29, 5,      // ดีลเลอร์ / ตำรวจ / หมอ / เชฟ / คาวบอย
-      30, 7, 35, 8, 34, 15, 33, 6, 19,    // คาวเกิร์ล / นินจา / ราชา-ราชินี / ร็อค / โจรสลัด / เจ้าหญิง
-      9, 20, 2, 18, 14, 23, 10, 22, 12,   // นักบินอวกาศ / แม่มด / ดับเพลิง / พยาบาล / มายากล / สาวแมว / ก่อสร้าง / เกมเมอร์ / ทหาร
-      31, 13, 21, 11, 24, 16, 25, 17, 32, // แอร์ / นักสืบ / บัณฑิต / ชาวนา / ครู / นักธุรกิจ / นักกีฬา / ซานต้า / สาวฮาวาย
+      /* ===== แนวอนิเมะ (ออกแบบใหม่ทั้งหมด ไม่ใช่ตัวละครจากเรื่องจริง) ===== */
+      // ---------- 🏴‍☠️ กลุ่มโจรสลัด (36–45) ----------
+      { label: "กัปตันโจรสลัด",   g: "m", skin: SK.tan,   hair: "#1e1e1e", hs: "short",    shirt: "#fff",    outfit: ["captaincoat:#8b1a2b"], hat: "tricorn:#1a1a1a", eyes: "anime", beard: "#3b2a1a", scar: 1 },
+      { label: "นักดาบสาวโจรสลัด", g: "f", skin: SK.light, hair: "#2f6fd1", hs: "ponytail", shirt: "#1a1a1a", outfit: ["vest:#7a1fa2", "sword"], hat: "bandana:#7a1fa2", eyes: "anime", eyeColor: "#2f6fd1" },
+      { label: "ต้นหนสาว",        g: "f", skin: SK.light, hair: "#ff8fc8", hs: "bob",      shirt: "#fff",    outfit: ["stripes:#3b7dd8"], hat: "bandana:#3b7dd8", eyes: "anime", mouth: "grin" },
+      { label: "พ่อครัวเรือ",      g: "m", skin: SK.brown, hair: "#c0703a", hs: "short",    shirt: "#fff",    outfit: ["apron"], hat: "bandana:#e8655a", eyes: "anime", stache: "#c0703a" },
+      { label: "หมอประจำเรือ",    g: "f", skin: SK.tan,   hair: "#3fb26b", hs: "long",     shirt: "#fff",    outfit: ["coat:#ffd43b"], eyes: "glasses" },
+      { label: "ต้นปืน",          g: "m", skin: SK.tan,   hair: "#ff8c1a", hs: "spiky",    shirt: "#5b3a1e", outfit: ["vest:#2b2b2b"], eyes: "patch", mouth: "grin" },
+      { label: "นักดนตรีโจรสลัด",  g: "f", skin: SK.light, hair: "#f2c230", hs: "long",     shirt: "#7a1fa2", outfit: ["scarf:#d62828"], hat: ["tricorn:#d62828", "feather"], eyes: "anime" },
+      { label: "ลูกเรือหน้าใหม่",   g: "m", skin: SK.light, hair: "#5b3a1e", hs: "tuft",     shirt: "#fff",    outfit: ["stripes:#d62828"], eyes: "anime", mouth: "grin", bandage: 1 },
+      { label: "กัปตันหญิง",       g: "f", skin: SK.light, hair: "#d62828", hs: "long",     shirt: "#fff",    outfit: ["captaincoat:#1f3a7a"], hat: "captain:#1f3a7a", eyes: "anime", eyeColor: "#1f3a7a" },
+      { label: "ยักษ์ใจดี",        g: "m", skin: SK.brown, hair: "#888",    hs: "bald",     shirt: "#3b7dd8", outfit: ["vest:#5b3a1e"], eyes: "anime", beard: "#888", mouth: "grin" },
+      // ---------- 🥷 หมู่บ้านนินจา (46–55) ----------
+      { label: "นินจาผมแดง",      g: "m", skin: SK.light, hair: "#d62828", hs: "spiky",    shirt: "#23395d", outfit: ["scarf:#d62828"], hat: "plate:#1f3a7a", eyes: "anime", mouth: "grin" },
+      { label: "นินจาสาวมวยผม",   g: "f", skin: SK.light, hair: "#7b4bd1", hs: "buns",     shirt: "#b9a6e8", hat: "plate:#1a1a1a", eyes: "anime" },
+      { label: "นินจาหน้ากาก",     g: "m", skin: SK.tan,   hair: "#1f3a7a", hs: "spiky",    shirt: "#2b2b2b", hat: "plate:#1a1a1a", eyes: "anime", mask: "#1a1a1a" },
+      { label: "คุโนะอิจิ",        g: "f", skin: SK.light, hair: "#1e1e1e", hs: "ponytail", shirt: "#3d2266", hat: "hachimaki:#7b2ff7", eyes: "anime", eyeColor: "#7b2ff7", mask: "#3d2266" },
+      { label: "นินจาจิ้งจอก",     g: "m", skin: SK.light, hair: "#8b5a2b", hs: "bangs",    shirt: "#5a5a5a", outfit: ["scarf:#ff8c1a"], hat: "kitsune", eyes: "anime" },
+      { label: "นินจาสาวผมฟ้า",    g: "f", skin: SK.light, hair: "#2a9d8f", hs: "bob",      shirt: "#1a1a1a", outfit: ["scarf:#e63946"], hat: "plate:#e63946", eyes: "anime" },
+      { label: "อาจารย์นินจา",     g: "m", skin: SK.tan,   hair: "#ddd",    hs: "bald",     shirt: "#5b3a1e", hat: "plate:#5b3a1e", eyes: "anime", beard: "#ddd", stache: "#ddd" },
+      { label: "นินจาเงา",        g: "m", skin: SK.light, hair: "#1e1e1e", hs: "none",     shirt: "#3a3a3a", hat: "ninjaHood:#3b7dd8" },
+      { label: "นินจาสาวแพทย์",    g: "f", skin: SK.tan,   hair: "#8b4a2b", hs: "long",     shirt: "#3fb26b", outfit: ["collar"], hat: "plate:#3fb26b", eyes: "anime" },
+      { label: "นินจาจอมพลัง",     g: "m", skin: SK.brown, hair: "#1e1e1e", hs: "bald",     shirt: "#8b5a2b", outfit: ["vest:#5a5a5a"], hat: "hachimaki:#fff", eyes: "anime", mouth: "grin", scar: 1 },
+      // ---------- ⚔️ นักดาบพิฆาตอสูร (56–65) ----------
+      { label: "นักดาบลายคลื่น",   g: "m", skin: SK.light, hair: "#1e1e1e", hs: "spiky",    shirt: "#1a1a1a", outfit: ["haori:#3b7dd8:waves", "sword"], eyes: "anime", eyeColor: "#3b7dd8" },
+      { label: "นักดาบสาวซากุระ",  g: "f", skin: SK.light, hair: "#1e1e1e", hs: "long",     shirt: "#1a1a1a", outfit: ["haori:#ff8fc8:dots", "sword"], hat: "flowerclip:#ff8fc8", eyes: "anime" },
+      { label: "นักดาบผมขาว",     g: "m", skin: SK.light, hair: "#f0f0f0", hs: "bangs",    shirt: "#1a1a1a", outfit: ["haori:#7d8a99:stripes", "sword"], eyes: "anime", eyeColor: "#f2c230" },
+      { label: "นักดาบสาวหิมะ",    g: "f", skin: SK.light, hair: "#cfe8ff", hs: "bob",      shirt: "#1a1a1a", outfit: ["haori:#7fb3ff:dots", "sword"], eyes: "anime", eyeColor: "#3b7dd8" },
+      { label: "นักดาบหน้ากากอสูร", g: "m", skin: SK.tan,   hair: "#7a1220", hs: "spiky",    shirt: "#1a1a1a", outfit: ["haori:#2b2b2b:stripes", "sword"], hat: "onimask", eyes: "anime" },
+      { label: "นักดาบสาวหางม้า",  g: "f", skin: SK.light, hair: "#d62828", hs: "ponytail", shirt: "#1a1a1a", outfit: ["haori:#ff8c1a:stripes", "sword"], hat: "hachimaki:#fff", eyes: "anime", mouth: "grin" },
+      { label: "ปรมาจารย์ดาบ",     g: "m", skin: SK.tan,   hair: "#999",    hs: "topknot",  shirt: "#1a1a1a", outfit: ["haori:#8b5a2b:waves", "sword"], eyes: "anime", beard: "#999" },
+      { label: "อสูรสาว",         g: "f", skin: SK.light, hair: "#1e1e1e", hs: "long",     shirt: "#7a1fa2", outfit: ["kimono:#d62828"], hat: "horns:#f5f5f5", eyes: "anime", eyeColor: "#d62828" },
+      { label: "อสูรหนุ่ม",        g: "m", skin: SK.light, hair: "#3d2266", hs: "spiky",    shirt: "#1a1a1a", outfit: ["kimono:#7a1fa2"], hat: "horns:#d62828", eyes: "anime", eyeColor: "#d62828", mouth: "grin" },
+      { label: "นักดาบสาวจันทรา",  g: "f", skin: SK.light, hair: "#7b4bd1", hs: "bob",      shirt: "#1a1a1a", outfit: ["haori:#23395d:dots", "sword"], hat: "moonclip", eyes: "anime", eyeColor: "#f2c230" },
+      // ---------- 🐉 นักสู้พลังมังกร (66–75) ----------
+      { label: "นักสู้ชุดกี",       g: "m", skin: SK.light, hair: "#1e1e1e", hs: "spiky",    shirt: "#d62828", outfit: ["kimono:#1a1a1a"], eyes: "anime", mouth: "grin" },
+      { label: "นักสู้สาวชุดกี",    g: "f", skin: SK.light, hair: "#1e1e1e", hs: "ponytail", shirt: "#f5f5f5", outfit: ["kimono:#d62828"], eyes: "anime" },
+      { label: "นักรบอวกาศ",      g: "m", skin: SK.light, hair: "#3d2266", hs: "spiky",    shirt: "#1f3a7a", outfit: ["armor:#e8eef5"], eyes: "anime", eyeColor: "#3d2266" },
+      { label: "นักรบอวกาศหญิง",   g: "f", skin: SK.light, hair: "#2a9d8f", hs: "bob",      shirt: "#1a1a1a", outfit: ["armor:#ff8fc8"], eyes: "anime", eyeColor: "#2a9d8f" },
+      { label: "อาจารย์กังฟู",      g: "m", skin: SK.tan,   hair: "#eee",    hs: "topknot",  shirt: "#8b5a2b", outfit: ["kimono:#3b2a1a"], eyes: "anime", beard: "#eee", stache: "#eee" },
+      { label: "สาวนักบิน",        g: "f", skin: SK.tan,   hair: "#8b4a2b", hs: "ponytail", shirt: "#ff8c1a", outfit: ["patch"], hat: "goggles", eyes: "anime", mouth: "grin" },
+      { label: "ต่างดาวผิวฟ้า",     g: "m", skin: "#8fc3ff", hair: "#1e1e1e", hs: "bald",     shirt: "#2b2b2b", outfit: ["armor:#7d8a99"], eyes: "anime", eyeColor: "#d62828" },
+      { label: "นักสู้สาวมวยจีน",   g: "f", skin: SK.light, hair: "#1e1e1e", hs: "buns",     shirt: "#d62828", outfit: ["kimono:#f2c230"], eyes: "anime" },
+      { label: "พระนักสู้",         g: "m", skin: SK.brown, hair: "#1e1e1e", hs: "bald",     shirt: "#7d8a99", outfit: ["kimono:#5b3a1e"], hat: "hachimaki:#d62828", eyes: "anime", mouth: "grin" },
+      { label: "สาวพลังเวทย์",      g: "f", skin: SK.light, hair: "#f0f0f0", hs: "long",     shirt: "#3d2266", outfit: ["kimono:#a368f0"], eyes: "anime", eyeColor: "#a368f0" },
     ];
 
     const AV_HAIR_TOP = c => `<path d="M5.2 13c0-6.5 4.8-10.5 10.8-10.5S26.8 6.5 26.8 13c-3-1-5-3.3-5.8-5.3-2.5 2.6-8 4.3-15.8 5.3z" fill="${c}"/>`;
@@ -915,6 +976,20 @@
       flight:    `<g transform="rotate(14 20 5)"><rect x="15.5" y="2.6" width="9.5" height="4" rx="1.4" fill="#1f3a7a"/><rect x="15.5" y="5" width="9.5" height="1.1" fill="#f2c230"/></g>`,
       flower:    `<g transform="translate(23.5 6.5)"><circle cx="0" cy="-2.2" r="1.9" fill="#ff5d8f"/><circle cx="2.1" cy="-.7" r="1.9" fill="#ff5d8f"/><circle cx="1.3" cy="1.8" r="1.9" fill="#ff5d8f"/><circle cx="-1.3" cy="1.8" r="1.9" fill="#ff5d8f"/><circle cx="-2.1" cy="-.7" r="1.9" fill="#ff5d8f"/><circle r="1.1" fill="#ffd43b"/></g>`,
       headband:  `<path d="M5.4 10.5c6-2.2 15-2.2 21.2 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M5.6 10.3c6-2 14.8-2 20.8 0" stroke="#e63946" stroke-width=".9" fill="none"/>`,
+      // ----- ชิ้นส่วนสไตล์อนิเมะ (ใส่สีได้: "ชื่อ:สี") -----
+      tricorn:   c => `<path d="M3 10.5c3-4 7-6.5 13-6.5s10 2.5 13 6.5c-4-1.5-8.5-2-13-2s-9 .5-13 2z" fill="${c}"/><path d="M8 8c1.5-4 4.5-6 8-6s6.5 2 8 6c-2.5-.8-5-1.2-8-1.2S10.5 7.2 8 8z" fill="${c}"/><path d="M3.5 10.3c4-1.6 8.5-2 12.5-2s8.5.4 12.5 2" stroke="#f2c230" stroke-width=".7" fill="none"/><circle cx="16" cy="5.4" r="1.4" fill="#fff"/><path d="M15.3 5.6h1.4" stroke="#222" stroke-width=".5"/>`,
+      feather:   `<path d="M21.5 5c2.5-3.5 6-4.5 9-3.5-2.2 1-4.5 3-6.5 5z" fill="#fff" stroke="#ddd" stroke-width=".4"/>`,
+      captain:   c => `<path d="M5.5 10c0-4.5 4.5-7.5 10.5-7.5S26.5 5.5 26.5 10z" fill="#fff"/><rect x="5" y="8.6" width="22" height="2.6" rx="1.2" fill="${c}"/><rect x="9" y="10.6" width="14" height="2" rx="1" fill="#111"/><circle cx="16" cy="6" r="1.6" fill="#f2c230"/>`,
+      bandana:   c => `<path d="M5.2 12c0-6 4.8-9.5 10.8-9.5S26.8 6 26.8 12z" fill="${c}"/><circle cx="10" cy="7" r=".9" fill="#fff" opacity=".8"/><circle cx="16" cy="5" r=".9" fill="#fff" opacity=".8"/><circle cx="22" cy="8" r=".9" fill="#fff" opacity=".8"/><path d="M26 10l4 1.5-3 2z" fill="${c}"/>`,
+      plate:     c => `<rect x="5" y="8.6" width="22" height="3.4" rx="1" fill="${c}"/><rect x="11.5" y="8" width="9" height="4.6" rx="1" fill="#c9d1d9" stroke="#8a949e" stroke-width=".5"/><path d="M14 10.3h4" stroke="#6b7580" stroke-width=".8"/><path d="M26.5 10.2l3 2.6M26.5 10.4l3.2-.8" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/>`,
+      kitsune:   `<g transform="rotate(20 23 7)"><path d="M18.5 9.5c0-3 2-5.5 4.5-5.5s4.5 2.5 4.5 5.5c0 2-2 3.5-4.5 3.5s-4.5-1.5-4.5-3.5z" fill="#fff" stroke="#ccc" stroke-width=".4"/><path d="M19 5.8l-.6-3.2 2.7 2.1M27 5.8l.6-3.2-2.7 2.1z" fill="#fff"/><path d="M20.4 8l1.6.6M25.6 8l-1.6.6" stroke="#d62828" stroke-width=".8"/><circle cx="23" cy="11" r=".6" fill="#222"/></g>`,
+      ninjaHood: c => `<path d="M4.8 15C4.8 8 9.8 2.8 16 2.8S27.2 8 27.2 15v3c0 4-5 7-11.2 7S4.8 22 4.8 18z" fill="#444"/><path d="M5 10.5h22" stroke="${c}" stroke-width="1.6"/><path d="M26.5 10.5l3.5 2.5M26.5 10.5l3 -1.5" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/>`,
+      hachimaki: c => `<path d="M5.3 10.5c6-2 15-2 21.4 0" stroke="${c}" stroke-width="2.4" fill="none"/><path d="M26 10.4l3.6 2.6M26 10.4l3.8-.6" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
+      flowerclip: c => `<g transform="translate(8.5 6.5)"><circle cx="0" cy="-1.8" r="1.6" fill="${c}"/><circle cx="1.7" cy="-.5" r="1.6" fill="${c}"/><circle cx="1" cy="1.5" r="1.6" fill="${c}"/><circle cx="-1" cy="1.5" r="1.6" fill="${c}"/><circle cx="-1.7" cy="-.5" r="1.6" fill="${c}"/><circle r=".9" fill="#fff"/></g>`,
+      moonclip:  `<path d="M8.6 3.2a3.2 3.2 0 1 0 2.8 4.9 2.6 2.6 0 1 1-2.8-4.9z" fill="#f2c230"/>`,
+      onimask:   `<g transform="rotate(18 23 7)"><ellipse cx="23" cy="8.5" rx="4.2" ry="4.8" fill="#d62828"/><path d="M19.8 5l-1-3.2 2.5 1.9M26.2 5l1-3.2-2.5 1.9z" fill="#f5f5f5"/><path d="M21 8l1.4.6M25 8l-1.4.6" stroke="#111" stroke-width=".8"/><path d="M21.2 11h3.6" stroke="#fff" stroke-width=".8"/></g>`,
+      horns:     c => `<path d="M9 6.5L7 0l4.6 4.4z" fill="${c}"/><path d="M23 6.5L25 0l-4.6 4.4z" fill="${c}"/>`,
+      goggles:   `<path d="M5.2 10.6h21.6" stroke="#5b3a1e" stroke-width="1.8"/><circle cx="12" cy="9.4" r="2.7" fill="#7fd1ff" stroke="#5b3a1e" stroke-width="1.2"/><circle cx="20" cy="9.4" r="2.7" fill="#7fd1ff" stroke="#5b3a1e" stroke-width="1.2"/><path d="M11 8.4l1-.8M19 8.4l1-.8" stroke="#fff" stroke-width=".7"/>`,
     };
 
     function avOutfit(item) {
@@ -933,6 +1008,20 @@
         case "collar":   return `<path d="M12.6 24.4L16 26.8l3.4-2.4-1 2.6L16 27.6l-2.4-.6z" fill="#fff"/>`;
         case "scarf":    return `<path d="M12.6 24.6c2 1.2 4.8 1.2 6.8 0l-1.2 2.2c-1.4.6-3 .6-4.4 0z" fill="${c}"/><path d="M17.6 26.4l1.6 3.2-1.8-.4-.6-2.4z" fill="${c}"/>`;
         case "lei":      return ["#ff5d8f","#fff","#ffd43b","#ff5d8f","#fff","#ffd43b","#ff5d8f"].map((col, k) => `<circle cx="${10.6 + k * 1.8}" cy="${25.6 + Math.sin(k / 6 * Math.PI) * 1.6}" r="1.1" fill="${col}"/>`).join("");
+        // haori:สี:ลาย (เสื้อคลุมญี่ปุ่นเปิดหน้า) ลาย = stripes | dots | waves
+        case "haori": {
+          const pat = item.split(":")[2];
+          let p = "";
+          if (pat === "stripes") p = `<path d="M11 26.5v4.5M13 25.2V31M19 25.2V31M21 26.5v4.5" stroke="#fff" stroke-width=".7" opacity=".55"/>`;
+          if (pat === "dots")    p = `<circle cx="11.2" cy="28" r=".7" fill="#fff"/><circle cx="12.8" cy="30" r=".7" fill="#fff"/><circle cx="10.6" cy="30.4" r=".6" fill="#fff"/><circle cx="20.8" cy="28" r=".7" fill="#fff"/><circle cx="19.2" cy="30" r=".7" fill="#fff"/><circle cx="21.4" cy="30.4" r=".6" fill="#fff"/>`;
+          if (pat === "waves")   p = `<path d="M10 28c.8-.8 1.6-.8 2.4 0M10.2 30.2c.8-.8 1.6-.8 2.4 0M19.6 28c.8-.8 1.6-.8 2.4 0M19.4 30.2c.8-.8 1.6-.8 2.4 0" stroke="#fff" stroke-width=".7" fill="none" opacity=".8"/>`;
+          return `<path d="M9 31c0-4.5 3-7 7-7l-2.4 7z" fill="${c}"/><path d="M23 31c0-4.5-3-7-7-7l2.4 7z" fill="${c}"/>${p}<path d="M13.6 31l2.4-7 2.4 7" stroke="#fff" stroke-width=".5" fill="none" opacity=".5"/>`;
+        }
+        case "sword":    return `<path d="M22.6 24.6l5.8-6.4" stroke="#3b2a1a" stroke-width="1.8" stroke-linecap="round"/><path d="M21.8 23.4l2.3 2.3" stroke="#c9a227" stroke-width="1.4" stroke-linecap="round"/>`;
+        case "captaincoat": return `<path d="M9 31c0-4.5 3-7 7-7l-2 7z" fill="${c}"/><path d="M23 31c0-4.5-3-7-7-7l2 7z" fill="${c}"/><rect x="9.2" y="25" width="3.6" height="1.3" rx=".6" fill="#f2c230"/><rect x="19.2" y="25" width="3.6" height="1.3" rx=".6" fill="#f2c230"/><circle cx="13.2" cy="28.5" r=".5" fill="#f2c230"/><circle cx="18.8" cy="28.5" r=".5" fill="#f2c230"/>`;
+        case "apron":    return `<path d="M12 26.2h8V31h-8z" fill="#fff"/><path d="M12.4 26.2l-1.6-1.6M19.6 26.2l1.6-1.6" stroke="#fff" stroke-width=".8"/>`;
+        case "kimono":   return `<path d="M12.6 24.4L16 29l3.4-4.6" stroke="#fff" stroke-width="1.1" fill="none"/><path d="M9.8 29.4h12.4" stroke="${c}" stroke-width="2"/>`;
+        case "armor":    return `<path d="M10 26.4c1.8-1.6 3.8-2.4 6-2.4s4.2.8 6 2.4l-.8 4.6H10.8z" fill="${c}" stroke="#f2c230" stroke-width=".5"/><ellipse cx="9.4" cy="26.4" rx="2.6" ry="1.6" fill="${c}" stroke="#f2c230" stroke-width=".5"/><ellipse cx="22.6" cy="26.4" rx="2.6" ry="1.6" fill="${c}" stroke="#f2c230" stroke-width=".5"/>`;
         case "patch":    return `<rect x="18.4" y="26.4" width="3" height="2" rx=".4" fill="#3b7dd8"/><rect x="18.4" y="26.4" width="1.2" height="1" fill="#d62828"/>`;
         default: return "";
       }
@@ -945,6 +1034,8 @@
       switch (a.hs) {
         case "tuft":     front = AV_HAIR_TOP(a.hair) + `<path d="M16 3.5c1.5-2 4-2 4.2 0.3" stroke="${a.hair}" stroke-width="2" fill="none" stroke-linecap="round"/>`; break;
         case "short":    front = AV_HAIR_TOP(a.hair); break;
+        case "bangs":    front = `<path d="M5.4 13L6 7c2-3 5.5-4.5 10-4.5S24 4 26 7l.6 6-1.6-3.6-1.6 3.2-1.8-4-2 3.8-2-4.4-1.8 4.4-2-3.8-1.8 4-1.6-3.2z" fill="${a.hair}"/>`; break;
+        case "topknot":  front = AV_HAIR_TOP(a.hair) + `<ellipse cx="16" cy="1.6" rx="2.4" ry="1.7" fill="${a.hair}"/><path d="M14.6 2.9h2.8" stroke="#fff" stroke-width=".6"/>`; break;
         case "spiky":    front = `<path d="M5.4 12.5L6.5 4l3 3 1.5-6 3.5 4.5L17 .5l2.5 5L23 1l1 6 3-2.5.6 8c-3-1-5-3-5.8-5-2.5 2.6-8 4.3-16.4 5z" fill="${a.hair}"/>`; break;
         case "long":     back = `<path d="M4.5 14c0-7 5-11.5 11.5-11.5S27.5 7 27.5 14v11.5h-23z" fill="${a.hair}"/>`; front = AV_HAIR_TOP(a.hair); break;
         case "bob":      back = `<path d="M4.6 14c0-7 5-11.5 11.4-11.5S27.4 7 27.4 14v6.5H4.6z" fill="${a.hair}"/>`; front = AV_HAIR_TOP(a.hair); break;
@@ -955,17 +1046,27 @@
       const body = `<path d="M9 31c0-4.5 3-7 7-7s7 2.5 7 7z" fill="${a.shirt}"/>` + outfit.map(avOutfit).join("");
       const face = `<circle cx="16" cy="14" r="11" fill="${a.skin}"/>`;
       const beard = a.beard ? `<path d="M5.6 15.5c.6 6.5 4.6 10 10.4 10s9.8-3.5 10.4-10c-2 2.5-5.5 3.2-10.4 3.2S7.6 18 5.6 15.5z" fill="${a.beard}"/>` : "";
-      const ninja = (a.hat || "").startsWith("ninja");
+      // หมวก/ของบนหัว: string หรือ array, แต่ละอันเป็น "ชื่อ" หรือ "ชื่อ:สี"
+      const hats = [].concat(a.hat || []);
+      const ninja = hats.some(h => h.startsWith("ninja"));
 
       let eyes;
       switch (a.eyes) {
         case "glasses": eyes = `<circle cx="12" cy="15.5" r="1.4" fill="#222"/><circle cx="20" cy="15.5" r="1.4" fill="#222"/><circle cx="12" cy="15.5" r="3.2" fill="none" stroke="#333" stroke-width="1"/><circle cx="20" cy="15.5" r="3.2" fill="none" stroke="#333" stroke-width="1"/><path d="M15.2 15.3h1.6" stroke="#333" stroke-width="1"/>`; break;
         case "sun":     eyes = `<path d="M6 14h20" stroke="#111" stroke-width="1.3"/><rect x="7" y="13" width="7.5" height="5" rx="2.2" fill="#111"/><rect x="17.5" y="13" width="7.5" height="5" rx="2.2" fill="#111"/><path d="M8.6 14.4l2-.8" stroke="#fff" stroke-width=".9" opacity=".7"/>`; break;
         case "patch":   eyes = `<circle cx="12" cy="15.5" r="1.6" fill="#222"/><path d="M5.5 11.2L26.2 18.4" stroke="#111" stroke-width="1"/><ellipse cx="20" cy="15.8" rx="2.9" ry="2.5" fill="#111"/>`; break;
+        case "anime": { // ตาโตสไตล์อนิเมะ มีประกาย
+          const ec = a.eyeColor || "#222";
+          eyes = `<ellipse cx="12" cy="15.6" rx="1.9" ry="2.5" fill="${ec}"/><ellipse cx="20" cy="15.6" rx="1.9" ry="2.5" fill="${ec}"/>`
+               + `<ellipse cx="12" cy="16.2" rx="1.1" ry="1.5" fill="#111" opacity=".55"/><ellipse cx="20" cy="16.2" rx="1.1" ry="1.5" fill="#111" opacity=".55"/>`
+               + `<circle cx="12.7" cy="14.6" r=".75" fill="#fff"/><circle cx="20.7" cy="14.6" r=".75" fill="#fff"/>`
+               + `<path d="M10 13.1c1.2-.6 2.8-.6 4 0M18 13.1c1.2-.6 2.8-.6 4 0" stroke="#222" stroke-width=".7" fill="none"/>`;
+          break;
+        }
         default:        eyes = `<circle cx="12" cy="15.5" r="1.6" fill="#222"/><circle cx="20" cy="15.5" r="1.6" fill="#222"/>`;
       }
-      // ผู้หญิง: เพิ่มขนตาเล็กๆ (เฉพาะตาปกติ/แว่นใส)
-      if (a.g === "f" && (!a.eyes || a.eyes === "glasses")) eyes += `<path d="M10.5 14.2l-1-.9M21.5 14.2l1-.9" stroke="#222" stroke-width=".8" stroke-linecap="round"/>`;
+      // ผู้หญิง: เพิ่มขนตาเล็กๆ (ตาปกติ/แว่นใส/ตาอนิเมะ)
+      if (a.g === "f" && (!a.eyes || a.eyes === "glasses" || a.eyes === "anime")) eyes += `<path d="M10.5 14.2l-1-.9M21.5 14.2l1-.9" stroke="#222" stroke-width=".8" stroke-linecap="round"/>`;
       if (ninja) eyes = `<rect x="7.5" y="12.6" width="17" height="5.4" rx="2.7" fill="${a.skin}"/><path d="M10.2 15.2l3 .6M21.8 15.2l-3 .6" stroke="#222" stroke-width="1.6" stroke-linecap="round"/>`;
 
       const cheeks = (ninja || a.beard) ? "" : `<ellipse cx="9.5" cy="19" rx="2" ry="1.2" fill="#ff8fa3" opacity=".8"/><ellipse cx="22.5" cy="19" rx="2" ry="1.2" fill="#ff8fa3" opacity=".8"/>`;
@@ -974,36 +1075,98 @@
         : `<path d="M14 19.8c1 1 3 1 4 0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
       if (ninja) mouth = "";
       const stache = a.stache ? `<path d="M11.5 19.2c1.8-1.6 3.6-.6 4.5 0 .9-.6 2.7-1.6 4.5 0-1.6 1.2-3.2.8-4.5.2-1.3.6-2.9 1-4.5-.2z" fill="${a.stache}"/>` : "";
-      const hat = AV_HATS[a.hat] || "";
+      const hat = hats.map(h => {
+        const [n, col] = h.split(":");
+        const v = AV_HATS[n];
+        return typeof v === "function" ? v(col) : (v || "");
+      }).join("");
+      // ของบนหน้า: ผ้าปิดปาก / แผลเป็น / พลาสเตอร์
+      const faceExtra =
+          (a.mask ? `<path d="M5.6 17.2c3 .4 6.5.6 10.4.6s7.4-.2 10.4-.6c-.3 5-4.6 7.8-10.4 7.8S5.9 22.2 5.6 17.2z" fill="${a.mask}"/>` : "")
+        + (a.scar ? `<path d="M21.2 18.2l2.8 1.6M22 17.6l-.4 1.6M23.2 18.4l-.4 1.6" stroke="#b5544a" stroke-width=".7" stroke-linecap="round"/>` : "")
+        + (a.bandage ? `<rect x="14.3" y="16.5" width="3.4" height="1.6" rx=".6" fill="#f5e6c8" stroke="#d9c39a" stroke-width=".3"/>` : "");
 
       // astronaut: หมวกแก้วครอบทั้งหัว ต้องวาดทับสุด / ninja: หมวกคลุมหน้า วาดก่อนตา
-      const headwear = ninja ? hat + eyes : eyes + cheeks + mouth + stache + hat;
+      const headwear = ninja ? hat + eyes : eyes + cheeks + mouth + stache + faceExtra + hat;
       return `<svg class="${cls}" viewBox="-1 -4 34 36" aria-hidden="true">${cape}${back}${body}${face}${beard}${front}${headwear}</svg>`;
     }
 
-    // ช่องเลือกตัวละคร (.value = index)
+    /* ===== ตั้งค่า: ให้เลือกตัวละครเองได้ไหม =====
+       false = สุ่มอย่างเดียว ซ่อนตัวเลือกทั้งตอนลงทะเบียนและตอนแก้ไข (ค่าปัจจุบัน)
+       true  = แสดงตัวเลือกตัวละครแบบแท็บ (ทั่วไป / โจรสลัด / นินจา / พิฆาตอสูร / นักสู้มังกร) */
+    const ALLOW_AVATAR_PICK = false;
+
+    // กลุ่มในหน้าเลือกตัวละคร (ใช้เมื่อ ALLOW_AVATAR_PICK = true)
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const AVATAR_ORDER = [
+      0, 26, 1, 27, 4, 28, 3, 29, 5,      // ดีลเลอร์ / ตำรวจ / หมอ / เชฟ / คาวบอย
+      30, 7, 35, 8, 34, 15, 33, 6, 19,    // คาวเกิร์ล / นินจา / ราชา-ราชินี / ร็อค / โจรสลัด / เจ้าหญิง
+      9, 20, 2, 18, 14, 23, 10, 22, 12,   // นักบินอวกาศ / แม่มด / ดับเพลิง / พยาบาล / มายากล / สาวแมว / ก่อสร้าง / เกมเมอร์ / ทหาร
+      31, 13, 21, 11, 24, 16, 25, 17, 32, // แอร์ / นักสืบ / บัณฑิต / ชาวนา / ครู / นักธุรกิจ / นักกีฬา / ซานต้า / สาวฮาวาย
+    ];
+    const AVATAR_GROUPS = [
+      { name: "ทั่วไป",            cols: 9, ids: AVATAR_ORDER },
+      { name: "🏴‍☠️ โจรสลัด",       cols: 5, ids: range(36, 45) },
+      { name: "🥷 นินจา",          cols: 5, ids: range(46, 55) },
+      { name: "⚔️ พิฆาตอสูร",      cols: 5, ids: range(56, 65) },
+      { name: "🐉 นักสู้มังกร",     cols: 5, ids: range(66, 75) },
+    ];
+
+    // ช่องเลือกตัวละครแบบแท็บ (.value = index ใน AVATARS) — ใช้เมื่อ ALLOW_AVATAR_PICK = true
     function makeAvatarPicker(selected) {
-      const grid = document.createElement("div");
-      grid.className = "avatar-grid";
+      const wrap = document.createElement("div");
+      wrap.className = "avatar-picker";
+      const tabs = document.createElement("div");
+      tabs.className = "avatar-tabs";
+      wrap.appendChild(tabs);
       let value = selected;
-      // แสดงตามลำดับ AVATAR_ORDER (9 × 4) แต่ค่าที่เก็บคือ index จริงใน AVATARS
-      const opts = AVATAR_ORDER.map(i => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "avatar-opt";
-        b.title = AVATARS[i].label;
-        b.innerHTML = avatarSvg(i, "avatar-svg");
-        b.onclick = () => { value = i; paint(); };
-        b.dataset.idx = i;
-        grid.appendChild(b);
-        return b;
+      const opts = [];
+      const grids = AVATAR_GROUPS.map(gr => {
+        const grid = document.createElement("div");
+        grid.className = "avatar-grid";
+        grid.style.gridTemplateColumns = `repeat(${gr.cols}, 1fr)`;
+        if (gr.cols < 9) grid.classList.add("big");
+        gr.ids.forEach(i => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "avatar-opt";
+          b.title = AVATARS[i].label;
+          b.innerHTML = avatarSvg(i, "avatar-svg");
+          b.onclick = () => { value = i; paint(); };
+          b.dataset.idx = i;
+          grid.appendChild(b);
+          opts.push(b);
+        });
+        wrap.appendChild(grid);
+        return grid;
       });
+      const tabBtns = AVATAR_GROUPS.map((gr, gi) => {
+        const t = document.createElement("button");
+        t.type = "button";
+        t.className = "avatar-tab";
+        t.textContent = gr.name;
+        t.onclick = () => showTab(gi);
+        tabs.appendChild(t);
+        return t;
+      });
+      function showTab(gi) {
+        grids.forEach((g, k) => g.hidden = k !== gi);
+        tabBtns.forEach((t, k) => t.classList.toggle("active", k === gi));
+      }
       const paint = () => opts.forEach(b => b.classList.toggle("selected", Number(b.dataset.idx) === value));
       paint();
-      Object.defineProperty(grid, "value", { get: () => value });
-      return grid;
+      showTab(Math.max(0, AVATAR_GROUPS.findIndex(gr => gr.ids.includes(value))));
+      Object.defineProperty(wrap, "value", { get: () => value });
+      return wrap;
     }
-    const randomAvatar = () => Math.floor(Math.random() * AVATARS.length);
+
+    // ตัวละครสุ่ม — เลี่ยงตัวที่คนบนโต๊ะใช้อยู่ ไม่ให้ซ้ำกัน
+    function randomAvatar() {
+      const used = new Set(seats.map((n, i) => n ? seatAvatars[i] : -1));
+      const free = AVATARS.map((_, i) => i).filter(i => !used.has(i));
+      const pool = free.length ? free : AVATARS.map((_, i) => i);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
 
     function renderSeats() {
       const wrap = document.getElementById("seats");
@@ -1026,6 +1189,11 @@
         if (name) btn.insertAdjacentHTML("afterbegin", avatarSvg(seatAvatars[i]));   // ตัวละครเหนือวงกลม
         btn.onclick = () => name ? openSeatMenu(i) : openAddPlayer("register", i);
         wrap.appendChild(btn);
+        // ชื่อกว้างเกินวงกลม (เช่น WWWWWWWW) → ย่อตัวหนังสือลงจนพอดี
+        if (name) {
+          let fs = parseFloat(getComputedStyle(nm).fontSize);
+          while (nm.scrollWidth > nm.clientWidth && fs > 8) { fs -= 0.5; nm.style.fontSize = fs + "px"; }
+        }
       });
     }
 
@@ -1112,21 +1280,34 @@
       let spinning = false;   // ไฟกำลังหมุน (หลังกดยืนยัน)
       let landed = false;     // หยุดแล้ว (ผลสุ่ม)
 
-      /* ไฟหมุนตามเข็มนาฬิกาไปตามที่นั่งว่าง แล้วค่อยๆ ช้าลงจนหยุดที่ที่นั่งสุ่ม
-         ใช้เวลารวม ~1.6 วินาที (ไม่เกิน 2 วิ) → cb(index) */
-      const SPIN_MS = 1600;
+      /* ไฟหมุนตามเข็มนาฬิกาไปตามที่นั่งว่าง แล้วค่อยๆ ช้าลงจนหยุดที่ที่นั่งสุ่ม → cb(index)
+         ทุกครั้งสุ่มใหม่หมด จะได้ไม่เหมือนกันทุกตา:
+           - เวลารวม 1.1–1.8 วินาที (ไม่เกิน 2 วิ)
+           - จำนวนก้าว/รอบที่หมุน (อย่างน้อย 1 รอบเต็ม)
+           - ลักษณะการชะลอ (เบรกเร็ว/เบรกช้า) + ความเร็วแต่ละก้าวแกว่งเล็กน้อย
+         ใช้ crypto.getRandomValues (สุ่มคุณภาพสูงของเบราว์เซอร์) ถ้ามี */
+      const rand = () => {
+        try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] / 4294967296; }
+        catch (_) { return Math.random(); }
+      };
+      const randInt = n => Math.floor(rand() * n);
       function spin(cb) {
         const n = emptySeats.length;
-        const finalIdx = Math.floor(Math.random() * n);
+        const finalIdx = randInt(n);                                  // ที่นั่งที่จะได้ (สุ่มเท่ากันทุกที่)
         if (n === 1) { chosen = emptySeats[0]; landed = true; paint(); cb(chosen); return; }
 
-        let pos = Math.floor(Math.random() * n);              // จุดเริ่มสุ่ม
+        const SPIN_MS  = 1100 + rand() * 700;                         // เวลารวมสุ่ม 1.1–1.8 วิ (เผื่อเวลาเครื่องหน่วง ไม่ให้เกิน 2 วิ)
+        const minSteps = 10 + randInt(15);                            // ก้าวขั้นต่ำสุ่ม 10–24
+        let pos = randInt(n);                                         // จุดเริ่มสุ่ม
         const offset = (finalIdx - pos + n) % n;
-        const loops = Math.max(1, Math.ceil((12 - offset) / n));
-        const steps = loops * n + offset;                    // อย่างน้อย 1 รอบเต็ม
+        const loops = Math.max(1, Math.ceil((minSteps - offset) / n));
+        const steps = loops * n + offset;                             // อย่างน้อย 1 รอบเต็ม
 
-        // หน่วงเวลาแต่ละก้าว: เร็วตอนต้น ช้าตอนท้าย รวมให้ได้ SPIN_MS
-        const weights = Array.from({ length: steps }, (_, k) => 1 + 5 * Math.pow(k / (steps - 1), 2));
+        // หน่วงเวลาแต่ละก้าว: เร็วตอนต้น ช้าตอนท้าย (โค้งการชะลอสุ่ม) + แกว่ง ±15%
+        const curve = 1.4 + rand() * 2;                               // 1.4–3.4
+        const brake = 3 + rand() * 6;                                 // ท้ายสุดช้ากว่าต้น 4–10 เท่า
+        const weights = Array.from({ length: steps }, (_, k) =>
+          (1 + brake * Math.pow(k / (steps - 1), curve)) * (0.85 + rand() * 0.3));
         const scale = SPIN_MS / weights.reduce((a, b) => a + b, 0);
 
         spinning = true;
@@ -1205,7 +1386,7 @@
       const nameBox = makeNameInput();
       const nameInput = nameBox.input;
       const seatSelect = makeSeatPicker(seatIndex, true, true);
-      const avatarPick = makeAvatarPicker(randomAvatar());
+      const avatarPick = ALLOW_AVATAR_PICK ? makeAvatarPicker(randomAvatar()) : null;
 
       const where = seatIndex != null ? ` — Seat ${seatIndex + 1}` : "";
       const info = {
@@ -1216,8 +1397,9 @@
       let busy = false;
 
       const commit = (name, seatIdx) => {
+        // ตัวละคร: สุ่มอัตโนมัติ (สุ่มก่อนนั่ง จะได้ไม่นับที่นั่งตัวเอง) หรือใช้ที่เลือกถ้าเปิดให้เลือก
+        seatAvatars[seatIdx] = avatarPick ? avatarPick.value : randomAvatar();
         seats[seatIdx] = name;
-        seatAvatars[seatIdx] = avatarPick.value;
         if (mode === "register") buyIn++;
         saveSeats();
         renderSeats();
@@ -1235,7 +1417,7 @@
         if (seatSelect.needsSpin()) {
           busy = true;
           nameInput.disabled = true;
-          document.querySelectorAll("#modalActions button, .avatar-opt").forEach(b => b.disabled = true);
+          document.querySelectorAll("#modalActions button").forEach(b => b.disabled = true);
           seatSelect.spin(idx => {
             commit(name, idx);
             setTimeout(closeModal, 1000);
@@ -1251,12 +1433,58 @@
       openModal({
         title: info.title,
         sub: info.sub,
-        body: [makeLabel("กรุณากรอกชื่อ เป็น ภาษาอังกฤษ"), nameBox, makeLabel("เลือกตัวละคร"), avatarPick, makeLabel("เลือกที่นั่ง"), seatSelect],
+        body: [makeLabel("กรุณากรอกชื่อ เป็น ภาษาอังกฤษ"), nameBox,
+               ...(avatarPick ? [makeLabel("เลือกตัวละคร"), avatarPick] : []),
+               makeLabel("เลือกที่นั่ง"), seatSelect],
         actions: [
           { label: "ยกเลิก", onClick: () => {} },
           { label: info.ok, cls: "btn-ok", onClick: submit },
         ],
         enter: submit,
+      });
+    }
+
+    // รีเซ็ตนาฬิกากลับเลเวล 1 แล้วหยุดรอ (ขึ้นปุ่ม Start Clock ใหม่)
+    function resetClock() {
+      clearInterval(countdown);
+      currentLevel = 0;
+      timeLeft = levels[0].duration;
+      warned60 = false; warned10 = false; warnedEnd = false;
+      isPaused = false;
+      pausePlayText.textContent = "Pause";
+      pausePlayText.parentElement.classList.remove("is-paused");
+      pauseOverlay.style.display = "none";
+      document.body.style.backgroundColor = "#000";
+      hasStarted = false;
+      startButtonOverlay.style.display = "flex";
+      updateDisplay();
+    }
+
+    // ปุ่มเล่นใหม่: ล้างชื่อ/ตัวละครบนโต๊ะทั้งหมด + Register / Players กลับเป็น 0 + รีเซ็ตนาฬิกา
+    function openNewGame() {
+      const seated = seats.filter(Boolean).length;
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:17px;line-height:1.7;color:#ddd";
+      info.innerHTML = `จะล้างผู้เล่นบนโต๊ะทั้งหมด <b style="color:#FFEB3B">${seated} คน</b><br>`
+        + `ตั้ง Players / Register กลับเป็น <b style="color:#FFEB3B">0 / 0</b><br>`
+        + `และรีเซ็ตนาฬิกากลับ <b style="color:#FFEB3B">เลเวล 1 (${levels[0].blinds})</b> รอกด Start ใหม่<br>`
+        + `<span style="color:#999;font-size:15px">(ย้อนกลับไม่ได้)</span>`;
+
+      openModal({
+        title: "🧹 ล้างโต๊ะ?",
+        body: [info],
+        actions: [
+          { label: "ยกเลิก", onClick: () => {} },
+          { label: "ยืนยันล้างโต๊ะ", cls: "btn-danger", onClick: () => {
+              seats = new Array(SEAT_COUNT).fill(null);
+              seatAvatars = new Array(SEAT_COUNT).fill(0);
+              buyIn = 0;
+              saveSeats();
+              renderSeats();
+              refreshCounts();
+              resetClock();
+            } },
+        ],
       });
     }
 
@@ -1294,25 +1522,28 @@
       const nameBox = makeNameInput(seats[i]);
       const nameInput = nameBox.input;
       const seatSelect = makeSeatPicker(i, false);
-      const avatarPick = makeAvatarPicker(seatAvatars[i]);
+      const avatarPick = ALLOW_AVATAR_PICK ? makeAvatarPicker(seatAvatars[i]) : null;
 
       const save = () => {
         const name = nameInput.value.trim();
         if (!name) { nameInput.focus(); return modalError("กรุณาใส่ชื่อผู้เล่น"); }
         if (isDuplicateName(name, i)) return modalError(`มี "${name}" อยู่บนโต๊ะแล้ว`);
         const to = parseInt(seatSelect.value, 10);
+        const av = avatarPick ? avatarPick.value : seatAvatars[i];   // ตัวละครเดิม ย้ายตามคนไปด้วย
         seats[i] = null;
         seatAvatars[i] = 0;
         seats[to] = name;
-        seatAvatars[to] = avatarPick.value;
+        seatAvatars[to] = av;
         saveSeats();
         renderSeats();
       };
 
       openModal({
         title: `Seat ${i + 1}`,
-        sub: "แก้ชื่อ / เปลี่ยนตัวละคร / ย้ายที่นั่ง / ตกรอบ",
-        body: [makeLabel("ชื่อเต็ม (ภาษาอังกฤษ)"), nameBox, makeLabel("ตัวละคร"), avatarPick, makeLabel("ย้ายที่นั่ง (กดวงกลมที่ว่าง)"), seatSelect],
+        sub: "แก้ชื่อ / ย้ายที่นั่ง / ตกรอบ",
+        body: [makeLabel("ชื่อเต็ม (ภาษาอังกฤษ)"), nameBox,
+               ...(avatarPick ? [makeLabel("ตัวละคร"), avatarPick] : []),
+               makeLabel("ย้ายที่นั่ง (กดวงกลมที่ว่าง)"), seatSelect],
         actions: [
           { label: "ตกรอบ", cls: "btn-danger", onClick: () => { openBustPlayer(i); return false; } },
           { label: "ยกเลิก", onClick: () => {} },
