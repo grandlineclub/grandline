@@ -203,6 +203,30 @@
     /* ปุ่ม Buy in สีส้ม ใต้โต๊ะ */
     .table-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
     .table-actions button { margin: 0; }
+    .bottom-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+    .bottom-actions button { margin: 0; }
+    /* ปุ่มรายงานผล สีเขียว */
+    #reportBtn {
+      font-size: 20px; padding: 12px 26px; border-radius: 999px;
+      background: linear-gradient(180deg, #2ecc71 0%, #138a45 100%);
+      border: 2px solid #7ee8a8; color: #fff;
+      box-shadow: 0 5px 0 #0a4d26, 0 0 16px rgba(46,204,113,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    #reportBtn:hover { background: linear-gradient(180deg, #45d983 0%, #18a052 100%); }
+    #reportBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a4d26, inset 0 1px 0 rgba(255,255,255,0.2); }
+    /* ตารางรายงานผล */
+    .report-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .report-summary div { flex: 1; min-width: 120px; background: #0b0b0b; border: 1px solid #333; border-radius: 12px; padding: 8px 12px; }
+    .report-summary small { display: block; color: #999; font-size: 13px; }
+    .report-summary b { font-size: 24px; color: #FFEB3B; }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 17px; }
+    .report-table th { text-align: left; color: #d4af37; font-weight: normal; font-size: 14px; border-bottom: 1px solid #333; padding: 6px 8px; }
+    .report-table td { padding: 7px 8px; border-bottom: 1px solid #222; color: #eee; }
+    .report-table td.num { text-align: center; font-weight: bold; color: #FFEB3B; font-size: 19px; }
+    .report-table td.rank { color: #888; width: 36px; }
+    .report-table .st-in  { color: #7ee8a8; font-size: 14px; }
+    .report-table .st-out { color: #888; font-size: 14px; }
+    .report-empty { color: #999; text-align: center; padding: 20px 0; }
     /* ปุ่มเล่นใหม่ สีแดง */
     #newGameBtn {
       font-size: 20px; padding: 12px 26px; border-radius: 999px;
@@ -356,6 +380,20 @@
       background: linear-gradient(180deg, #e74c3c 0%, #a02518 100%); border-color: #ff9a8f;
       box-shadow: 0 4px 0 #5a120a, 0 6px 14px rgba(0,0,0,0.6);
     }
+    .btn-blue {
+      background: linear-gradient(180deg, #3d9bff 0%, #1c5fc4 100%); border-color: #8fc3ff;
+      box-shadow: 0 4px 0 #0d2f66, 0 6px 14px rgba(0,0,0,0.6);
+    }
+    .btn-blue:hover { background: linear-gradient(180deg, #5aaeff 0%, #2470dc 100%); }
+    .btn-gold {
+      background: linear-gradient(180deg, #e8c766 0%, #a8841f 100%); border-color: #f3dc8e; color: #1a1300;
+      box-shadow: 0 4px 0 #5c4508, 0 6px 14px rgba(0,0,0,0.6);
+    }
+    .btn-gold:hover { background: linear-gradient(180deg, #f5d77a 0%, #b8922a 100%); }
+    .modal-actions .btn-left { margin-right: auto; }   /* ดันปุ่มไปชิดซ้าย */
+    /* โหมดย้ายที่ในโต๊ะเล็ก */
+    .pick-seat.origin { border: 3px solid #d4af37; color: #d4af37; background: #2a2208; }
+    .pick-seat.swap-target { border-style: solid; border-color: #5a5a5a; color: #ddd; background: #1a1a1a; }
     .btn-danger:hover { background: linear-gradient(180deg, #f0604f 0%, #b52d1e 100%); }
 
     /* Start overlay */
@@ -471,8 +509,9 @@
     </div>
   </div>
 
-  <!-- ปุ่มล้างโต๊ะ (เล่นใหม่) อยู่ล่างสุด -->
-  <div style="text-align:center; margin-top: 28px;">
+  <!-- ปุ่มรายงานผล (เขียว) + ล้างโต๊ะ (แดง) อยู่ล่างสุด -->
+  <div class="bottom-actions">
+    <button id="reportBtn" onclick="openReport()">📊 รายงานผล</button>
     <button id="newGameBtn" onclick="openNewGame()">🧹 ล้างโต๊ะ</button>
   </div>
 
@@ -806,6 +845,9 @@
 
     const BUYIN_KEY = "glpc_buyin_v1";
     const AVATARS_KEY = "glpc_avatars_v1";
+    const BUYINLOG_KEY = "glpc_buyin_log_v1";
+    // สถิติ Buy in ต่อชื่อ: { "ชื่อตัวเล็ก": { name: "ชื่อที่แสดง", count: จำนวนครั้ง } }
+    let buyInLog = {};
 
     try {
       const saved = JSON.parse(localStorage.getItem(SEATS_KEY) || "null");
@@ -813,13 +855,35 @@
       const av = JSON.parse(localStorage.getItem(AVATARS_KEY) || "null");
       if (Array.isArray(av) && av.length === SEAT_COUNT) seatAvatars = av.map(n => Number(n) || 0);
       buyIn = parseInt(localStorage.getItem(BUYIN_KEY) || "0", 10) || 0;
+      const lg = JSON.parse(localStorage.getItem(BUYINLOG_KEY) || "null");
+      if (lg && typeof lg === "object") buyInLog = lg;
     } catch (_) {}
 
     function saveSeats() {
       try {
         localStorage.setItem(SEATS_KEY, JSON.stringify(seats));
         localStorage.setItem(AVATARS_KEY, JSON.stringify(seatAvatars));
+        localStorage.setItem(BUYINLOG_KEY, JSON.stringify(buyInLog));
       } catch (_) {}
+    }
+
+    // นับ Buy in ให้ชื่อนี้ +1 (เรียกตอน Buy in / Register + / Re-buy)
+    function logBuyIn(name) {
+      const k = name.toLowerCase();
+      if (!buyInLog[k]) buyInLog[k] = { name, count: 0 };
+      buyInLog[k].name = name;
+      buyInLog[k].count++;
+    }
+    // แก้ชื่อ → ย้ายสถิติไปชื่อใหม่ (ถ้าชื่อใหม่มีสถิติอยู่แล้ว รวมกัน)
+    function renameInLog(oldName, newName) {
+      const ok = oldName.toLowerCase(), nk = newName.toLowerCase();
+      if (ok === nk) { if (buyInLog[ok]) buyInLog[ok].name = newName; return; }
+      if (!buyInLog[ok]) return;
+      const cnt = buyInLog[ok].count;
+      delete buyInLog[ok];
+      if (!buyInLog[nk]) buyInLog[nk] = { name: newName, count: 0 };
+      buyInLog[nk].name = newName;
+      buyInLog[nk].count += cnt;
     }
 
     /* ตำแหน่งที่นั่งรอบโต๊ะ: แบ่งระยะ "ตามเส้นขอบโต๊ะ" ให้ห่างเท่ากันทุกช่อง
@@ -1268,7 +1332,8 @@
 
     // โต๊ะเลือกที่นั่ง: กดวงกลมตามตำแหน่งจริงบนโต๊ะ (.value = "" หรือ index ที่นั่ง)
     // randomize = true → ถ้าไม่ได้เลือกเอง จะสุ่มที่นั่งตอนกดยืนยัน (ตอนสมัคร / เพิ่มคน)
-    function makeSeatPicker(current, allowNone = true, randomize = false) {
+    // swap = true → โหมดย้ายที่: กดได้ทุกที่นั่ง (ที่มีคน = สลับที่กัน), current = ที่นั่งต้นทาง
+    function makeSeatPicker(current, allowNone = true, randomize = false, swap = false) {
       const wrap = document.createElement("div");
       wrap.className = "picker-table";
       wrap.innerHTML = `<div class="table-rim"><div class="felt"><div class="pick-status"></div></div></div><div class="dealer-chip">D</div>`;
@@ -1339,11 +1404,19 @@
         Object.assign(b.style, seatPos(i, PICK_GEOM));
         const taken = name && i !== current;
         b.innerHTML = `<b></b><span>Seat ${i + 1}</span>`;
-        b.querySelector("b").textContent = taken ? abbr(name) : (i === current ? "●" : "+");
-        if (taken) { b.disabled = true; b.title = name; }
+        if (swap) {
+          b.querySelector("b").textContent = name ? abbr(name) : "+";
+          if (name) b.title = name;
+          if (i === current) b.classList.add("origin");          // ต้นทาง (กรอบทอง)
+          else if (name) b.classList.add("swap-target");          // มีคน → สลับได้
+        } else {
+          b.querySelector("b").textContent = taken ? abbr(name) : (i === current ? "●" : "+");
+          if (taken) { b.disabled = true; b.title = name; }
+        }
         b.onclick = () => {
           if (spinning || landed) return;
-          chosen = (chosen === i && allowNone) ? null : i;   // กดซ้ำ = ยกเลิก กลับไปสุ่ม
+          if (swap) chosen = i;                                   // โหมดย้ายที่: เลือกปลายทาง
+          else chosen = (chosen === i && allowNone) ? null : i;   // กดซ้ำ = ยกเลิก กลับไปสุ่ม
           paint();
         };
         wrap.appendChild(b);
@@ -1352,9 +1425,15 @@
 
       function paint() {
         btns.forEach((b, i) => {
-          b.classList.toggle("selected", i === chosen);
+          b.classList.toggle("selected", i === chosen && !(swap && i === current));
           b.classList.toggle("landed", landed && i === chosen);
         });
+        if (swap) {
+          if (chosen === current) status.textContent = "👆 กดเลือกที่นั่งที่จะย้ายไป";
+          else if (seats[chosen]) status.textContent = `🔀 สลับที่กับ ${seats[chosen]} (Seat ${chosen + 1})`;
+          else status.textContent = `➡️ ย้ายไป Seat ${chosen + 1}`;
+          return;
+        }
         if (spinning) status.textContent = "🎲 กำลังสุ่มที่นั่ง...";
         else if (landed) status.textContent = `🎉 ได้ Seat ${chosen + 1}!`;
         else if (!emptySeats.length && chosen == null) status.textContent = "โต๊ะเต็มแล้ว";
@@ -1400,7 +1479,7 @@
         // ตัวละคร: สุ่มอัตโนมัติ (สุ่มก่อนนั่ง จะได้ไม่นับที่นั่งตัวเอง) หรือใช้ที่เลือกถ้าเปิดให้เลือก
         seatAvatars[seatIdx] = avatarPick ? avatarPick.value : randomAvatar();
         seats[seatIdx] = name;
-        if (mode === "register") buyIn++;
+        if (mode === "register") { buyIn++; logBuyIn(name); }
         saveSeats();
         renderSeats();
         refreshCounts();
@@ -1460,6 +1539,44 @@
       updateDisplay();
     }
 
+    // ปุ่มรายงานผล: สถิติจำนวนครั้งที่ Buy in ต่อชื่อ เรียงจากมากไปน้อย
+    function openReport() {
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const rows = Object.values(buyInLog)
+        .filter(r => r.count > 0)
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      const seatOf = name => seats.findIndex(n => n && n.toLowerCase() === name.toLowerCase());
+      const logged = rows.reduce((s, r) => s + r.count, 0);
+
+      const box = document.createElement("div");
+      box.innerHTML =
+        `<div class="report-summary">
+           <div><small>Register ทั้งหมด</small><b>${buyIn}</b></div>
+           <div><small>ผู้เล่นที่เหลือ</small><b>${remain}</b></div>
+           <div><small>จำนวนคนที่เคยเล่น</small><b>${rows.length}</b></div>
+         </div>`
+        + (rows.length
+          ? `<table class="report-table">
+               <thead><tr><th>#</th><th>ชื่อ</th><th style="text-align:center">Buy in</th><th>สถานะ</th></tr></thead>
+               <tbody>${rows.map((r, k) => {
+                 const s = seatOf(r.name);
+                 const st = s >= 0 ? `<span class="st-in">● อยู่ Seat ${s + 1}</span>` : `<span class="st-out">ออกแล้ว</span>`;
+                 return `<tr><td class="rank">${k + 1}</td><td>${esc(r.name)}</td><td class="num">${r.count}</td><td>${st}</td></tr>`;
+               }).join("")}</tbody>
+             </table>`
+          : `<div class="report-empty">ยังไม่มีข้อมูล Buy in</div>`)
+        + (logged !== buyIn && rows.length
+          ? `<div style="color:#999;font-size:13px;margin-top:8px">* Register รวม ${buyIn} ไม่เท่ากับในตาราง ${logged} เพราะมีการปรับตัวเลข Register ด้วยมือ</div>`
+          : "");
+
+      openModal({
+        title: "📊 รายงานผล",
+        sub: "",
+        body: [box],
+        actions: [{ label: "ปิด", cls: "btn-ok", onClick: () => {} }],
+      });
+    }
+
     // ปุ่มเล่นใหม่: ล้างชื่อ/ตัวละครบนโต๊ะทั้งหมด + Register / Players กลับเป็น 0 + รีเซ็ตนาฬิกา
     function openNewGame() {
       const seated = seats.filter(Boolean).length;
@@ -1479,6 +1596,7 @@
               seats = new Array(SEAT_COUNT).fill(null);
               seatAvatars = new Array(SEAT_COUNT).fill(0);
               buyIn = 0;
+              buyInLog = {};               // ล้างสถิติรายงานผลด้วย
               saveSeats();
               renderSeats();
               refreshCounts();
@@ -1497,7 +1615,7 @@
       if (seatIndex != null) sel.value = String(seatIndex);
 
       const submit = () => {
-        if (sel.value === "") return modalError("กรุณาเลือกผู้เล่นที่ตกรอบ");
+        if (sel.value === "") return modalError("กรุณาเลือกผู้เล่น");
         seats[parseInt(sel.value, 10)] = null;
         seatAvatars[parseInt(sel.value, 10)] = 0;
         saveSeats();
@@ -1506,50 +1624,110 @@
       };
 
       openModal({
-        title: "ผู้เล่นตกรอบ",
-        sub: "เอาชื่อออกจากโต๊ะ → Players −1 (Register คงเดิม)",
-        body: [makeLabel("ใครตกรอบ?"), sel],
+        title: "Seat Open",
+        sub: "เอาชื่อออกจากที่นั่ง → Players −1 (Register คงเดิม)",
+        body: [makeLabel("ผู้เล่นที่ออกจากโต๊ะ"), sel],
         actions: [
           { label: "ยกเลิก", onClick: () => {} },
-          { label: "ยืนยันตกรอบ", cls: "btn-danger", onClick: submit },
+          { label: "ยืนยัน Seat Open", cls: "btn-danger", onClick: submit },
         ],
         enter: submit,
       });
     }
 
-    // กดที่นั่งที่มีคนอยู่: แก้ชื่อ / ย้ายที่ / ตกรอบ
+    // กดที่นั่งที่มีคนอยู่: Re-buy (ซ้าย) / แก้ชื่อ / Seat Open / ย้ายที่
     function openSeatMenu(i) {
       const nameBox = makeNameInput(seats[i]);
       const nameInput = nameBox.input;
-      const seatSelect = makeSeatPicker(i, false);
       const avatarPick = ALLOW_AVATAR_PICK ? makeAvatarPicker(seatAvatars[i]) : null;
 
-      const save = () => {
+      const save = () => {   // บันทึกชื่อ (และตัวละครถ้าเปิดให้เลือก)
         const name = nameInput.value.trim();
         if (!name) { nameInput.focus(); return modalError("กรุณาใส่ชื่อผู้เล่น"); }
         if (isDuplicateName(name, i)) return modalError(`มี "${name}" อยู่บนโต๊ะแล้ว`);
-        const to = parseInt(seatSelect.value, 10);
-        const av = avatarPick ? avatarPick.value : seatAvatars[i];   // ตัวละครเดิม ย้ายตามคนไปด้วย
-        seats[i] = null;
-        seatAvatars[i] = 0;
-        seats[to] = name;
-        seatAvatars[to] = av;
+        if (seats[i] !== name) renameInLog(seats[i], name);
+        seats[i] = name;
+        if (avatarPick) seatAvatars[i] = avatarPick.value;
         saveSeats();
         renderSeats();
       };
 
       openModal({
-        title: `Seat ${i + 1}`,
-        sub: "แก้ชื่อ / ย้ายที่นั่ง / ตกรอบ",
+        title: `Seat ${i + 1} — ${seats[i]}`,
+        sub: "",
         body: [makeLabel("ชื่อเต็ม (ภาษาอังกฤษ)"), nameBox,
-               ...(avatarPick ? [makeLabel("ตัวละคร"), avatarPick] : []),
-               makeLabel("ย้ายที่นั่ง (กดวงกลมที่ว่าง)"), seatSelect],
+               ...(avatarPick ? [makeLabel("ตัวละคร"), avatarPick] : [])],
         actions: [
-          { label: "ตกรอบ", cls: "btn-danger", onClick: () => { openBustPlayer(i); return false; } },
+          { label: "🔁 Re-buy", cls: "btn-blue btn-left", onClick: () => { openRebuy(i); return false; } },
+          { label: "Seat Open", cls: "btn-danger", onClick: () => { openBustPlayer(i); return false; } },
+          { label: "🔀 ย้ายที่", cls: "btn-gold", onClick: () => { openMoveSeat(i); return false; } },
           { label: "ยกเลิก", onClick: () => {} },
           { label: "บันทึก", cls: "btn-ok", onClick: save },
         ],
         enter: save,
+      });
+    }
+
+    /* Re-buy: ยืนยันก่อน → ลุกจากที่เดิม แล้วไฟหมุนสุ่มที่นั่งใหม่ (ชื่อเดิม ตัวละครเดิม) · Register +1 */
+    function openRebuy(i) {
+      const name = seats[i];
+      const av = seatAvatars[i];
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:17px;line-height:1.7;color:#ddd";
+      info.innerHTML = `<b style="color:#7fc4ff">${name}</b> (Seat ${i + 1}) จะลุกจากที่นั่งเดิม<br>`
+        + `แล้วสุ่มที่นั่งใหม่ให้ทันที · <b style="color:#FFEB3B">Register +1</b>`;
+
+      openModal({
+        title: "🔁 Re-buy?",
+        body: [info],
+        actions: [
+          { label: "ยกเลิก", onClick: () => {} },
+          { label: "ยืนยัน Re-buy", cls: "btn-blue", onClick: () => { startRebuySpin(i, name, av); return false; } },
+        ],
+      });
+    }
+
+    function startRebuySpin(i, name, av) {
+      seats[i] = null;                    // ลุกจากที่เดิมก่อน (ที่เดิมก็มีสิทธิ์ถูกสุ่มได้)
+      seatAvatars[i] = 0;
+      const picker = makeSeatPicker(null, true, true);
+      openModal({ title: `🔁 Re-buy — ${name}`, sub: "กำลังสุ่มที่นั่งใหม่...", body: [picker], actions: [] });
+      setTimeout(() => picker.spin(idx => {
+        seats[idx] = name;
+        seatAvatars[idx] = av;
+        buyIn++;
+        logBuyIn(name);
+        saveSeats();
+        renderSeats();
+        refreshCounts();
+        setTimeout(closeModal, 1000);
+      }), 250);
+    }
+
+    /* ย้ายที่: กดเลือกที่นั่งปลายทาง → ยืนยัน (ถ้ามีคนนั่ง = สลับที่กัน) */
+    function openMoveSeat(i) {
+      const picker = makeSeatPicker(i, false, false, true);
+      const submit = () => {
+        const to = parseInt(picker.value, 10);
+        if (isNaN(to) || to === i) return modalError("กรุณากดเลือกที่นั่งที่จะย้ายไป");
+        const n1 = seats[i], a1 = seatAvatars[i];
+        seats[i] = seats[to];                    // สลับ (ถ้าที่ปลายทางว่าง ที่เดิมก็จะว่าง)
+        seatAvatars[i] = seats[to] ? seatAvatars[to] : 0;
+        seats[to] = n1;
+        seatAvatars[to] = a1;
+        saveSeats();
+        renderSeats();
+        refreshCounts();
+      };
+      openModal({
+        title: `🔀 ย้ายที่ — ${seats[i]} (Seat ${i + 1})`,
+        sub: "กดเลือกที่นั่งที่จะย้ายไป · ถ้ามีคนนั่งอยู่จะสลับที่กัน",
+        body: [picker],
+        actions: [
+          { label: "ยกเลิก", onClick: () => {} },
+          { label: "ยืนยันย้ายที่", cls: "btn-ok", onClick: submit },
+        ],
+        enter: submit,
       });
     }
 
