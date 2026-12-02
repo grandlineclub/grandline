@@ -575,6 +575,22 @@
     .picker-table .felt { font-size: 15px; color: #d9f5e3; text-align: center; padding: 0 12%; }
     .picker-table .felt { flex-direction: column; gap: 6px; }
     .pick-status { font-size: 17px; font-weight: bold; color: #fff; }
+    /* ผลสุ่ม: เลขที่นั่งตัวใหญ่ เด้งขึ้นกลางโต๊ะ */
+    .pick-big { display: flex; flex-direction: column; align-items: center; line-height: .9; animation: pickBig .55s cubic-bezier(.3,1.7,.5,1) both; }
+    /* สีที่อ่านง่ายสุดบนพื้นเขียว: เลขเหลืองสด + ขอบดำหนา + เงาดำ (ตัดกับพื้นชัดทั้งจอสว่าง/โปรเจกเตอร์) */
+    .pick-big small { font-size: min(18px, 3.2cqw); letter-spacing: 3px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.9); }
+    .pick-big b {
+      font-family: Arial Black, Arial, sans-serif; font-weight: 900; font-size: min(104px, 18cqw); color: #FFEB3B;
+      -webkit-text-stroke: min(6px, 1cqw) #111; paint-order: stroke fill;
+      text-shadow: 0 6px 10px rgba(0,0,0,.85), 0 0 22px rgba(255,235,59,.55);
+    }
+    @keyframes pickBig { 0% { transform: scale(.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    /* ที่นั่งที่มีคนแล้วในหน้าต่างสุ่ม: แสดงแบบโต๊ะจริง (ใช้สไตล์ .seat.taken / กรอบกลุ่ม) */
+    .pick-seat.pick-taken { cursor: default; gap: 1px; }
+    .pick-seat.pick-taken .seat-name { font-size: min(16px, 2.9cqw); }
+    .pick-seat.pick-taken .seat-no { font-size: min(10px, 1.8cqw); }
+    .pick-seat.pick-taken .seat-icon { width: min(40px, 7cqw); height: min(40px, 7cqw); }
+    .pick-seat.pick-taken:hover { color: inherit; }
     .reroll-btn[hidden] { display: none; }
     .pick-seat.landed { animation: seatLanded 0.5s ease-in-out 3; }
     @keyframes seatLanded {
@@ -2314,10 +2330,26 @@
           else if (name) b.classList.add("swap-target");          // มีคน → สลับได้
         } else {
           b.querySelector("b").textContent = taken ? abbr(name) : (i === current ? "●" : "+");
-          if (taken) { b.disabled = true; b.title = showName(name); }
+          if (taken) {
+            // ที่นั่งที่มีคนแล้ว: แสดงเหมือนโต๊ะจริง (ตัวละคร + ชื่อ + กรอบพิเศษของกลุ่ม) และกดไม่ได้
+            b.title = showName(name);
+            b.classList.add("seat", "taken", "pick-taken");
+            b.querySelector("b").className = "seat-name";
+            b.querySelector("span").className = "seat-no";
+            b.insertAdjacentHTML("afterbegin", avatarSvg(seatAvatars[i]));
+            if (i === 0 || i === 1) b.classList.add("icon-left");
+            if (i === 7 || i === 8) b.classList.add("icon-right");
+            const grp = seatGroup(seatAvatars[i]);
+            if (grp) {
+              b.classList.add("grp-" + grp);
+              b.insertAdjacentHTML("beforeend", grp === "joker" ? JOKER_FX
+                : `<span class="seat-badge">${grp === "ninja" ? BADGE_SHURIKEN : BADGE_SKULL}</span>`);
+            }
+          }
         }
         b.onclick = () => {
           if (spinning || landed) return;
+          if (!swap && taken) return;                             // ที่นั่งมีคนแล้ว เลือกไม่ได้
           if (swap) chosen = i;                                   // โหมดย้ายที่: เลือกปลายทาง
           else chosen = (chosen === i && allowNone) ? null : i;   // กดซ้ำ = ยกเลิก กลับไปสุ่ม
           paint();
@@ -2338,7 +2370,7 @@
           return;
         }
         if (spinning) status.textContent = "🎲 Drawing a seat...";
-        else if (landed) status.textContent = `🎉 Seat ${chosen + 1}!`;
+        else if (landed) status.innerHTML = `<div class="pick-big"><small>🎉 SEAT</small><b>${chosen + 1}</b></div>`;   // เลขที่นั่งตัวใหญ่
         else if (!emptySeats.length && chosen == null) status.textContent = "Table is full";
         else if (chosen == null) status.textContent = randomize
           ? "🎲 Confirm to draw a seat"
@@ -2403,7 +2435,7 @@
           document.querySelectorAll("#modalActions button").forEach(b => b.disabled = true);
           seatSelect.spin(idx => {
             commit(name, idx);
-            setTimeout(closeModal, 1000);
+            setTimeout(closeModal, 1600);
           });
           return false;
         }
@@ -2681,7 +2713,7 @@
         renderSeats();
         refreshCounts();
         playAvatarSound(newAv);   // เสียงตามกลุ่มตัวละครใหม่
-        setTimeout(closeModal, 1000);
+        setTimeout(closeModal, 1600);
       }), 250);
     }
 
