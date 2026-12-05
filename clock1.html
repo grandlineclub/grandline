@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit&family=Bebas+Neue&display=swap" rel="stylesheet" />
   <title>Grand Line Poker Clock</title>
   <style>
     /* Kanit จาก Google Fonts (ถ้าโหลดไม่ได้ จะใช้ฟอนต์ไทยในเครื่องแทน) */
@@ -236,14 +236,18 @@
     /* SB / BB */
     /* SB/BB ปัจจุบัน: มีกรอบครอบให้เด่น */
     .felt-blinds {
-      font-family: var(--font); color: #ffe27a;
-      font-size: min(46px, 5.6cqw); letter-spacing: 1px; white-space: nowrap; line-height: 1.1;
+      /* ตัวเลขสูงแบบป้ายสกอร์: ฟอนต์ Bebas Neue (แบบ D) · ยาวเกินจะย่อเองให้พอดี */
+      font-family: 'Bebas Neue', var(--font); font-weight: 400; color: #ffe27a;
+      font-size: min(100px, 12.2cqw); letter-spacing: 2px; white-space: nowrap; line-height: 1.05;
+      padding-top: min(5px, .6cqw) !important;
       text-shadow: 0 0 16px rgba(255,226,122,0.35), 0 2px 6px rgba(0,0,0,0.8);
       margin-top: min(3px, .4cqw);
       padding: min(2px, .25cqw) min(18px, 2.2cqw);
       background: rgba(0,0,0,0.38); border: 2px solid rgba(232,199,102,0.6); border-radius: min(14px, 1.7cqw);
       box-shadow: 0 0 14px rgba(232,199,102,0.2), inset 0 0 10px rgba(0,0,0,0.35);
     }
+    .felt-blinds .fbn { display: inline-block; }   /* ไม่ยืดตัวเลข (ยืดแล้วไม่สมส่วน) */
+    .felt-blinds { box-sizing: border-box; display: flex; align-items: center; justify-content: center; }   /* กรอบขนาดคงที่ (เท่าตอนเบรค) ตัวเลขอยู่กลางกรอบ */
     .felt-next { color: #fff3d1; font-size: min(15px, 1.85cqw); margin-top: min(5px, .6cqw); opacity: 0.85; }
 
     /* Avg / Players: ไม่มีกรอบ */
@@ -253,6 +257,27 @@
       font-size: min(16px, 1.95cqw); color: rgba(255,248,225,0.75);
     }
     .fb-bottom b { color: #ffe27a; }
+    /* ฝั่งขวาชิดขอบบนของโต๊ะ (ชื่อโต๊ะ + BLINDS อยู่บนสุด) เหลือที่ด้านล่างไว้แสดงรางวัล */
+    .poker-table .felt-board { height: 100%; align-items: stretch; }
+    .poker-table .fb-side { justify-content: center; }
+    .poker-table .fb-side.fb-info { justify-content: flex-start; padding-top: min(14px, 1.7cqw); border-left: none; position: relative; }
+    .poker-table .fb-side.fb-info::before {   /* เส้นคั่นสีทอง สั้นลง ไม่ชนขอบโต๊ะ */
+      content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; border-left: 2px solid rgba(232,199,102,0.55);
+    }
+    .poker-table .felt-title { margin-bottom: min(2px, .25cqw); }
+    .felt-prize {
+      margin-top: min(6px, .75cqw); padding: min(3px, .4cqw) min(14px, 1.7cqw);
+      font-size: min(17px, 2.1cqw); line-height: 1.2; color: #ffe27a; text-align: center; white-space: nowrap;
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(232,199,102,0.45); border-radius: min(10px, 1.2cqw);
+    }
+    .felt-prize:empty { display: none; }
+    /* เหรียญรางวัล SVG (ใช้บนจอหลัก / บนโต๊ะ / รายงาน) */
+    svg.medal { width: .95em; height: 1.2em; vertical-align: -.28em; margin-right: .3em; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+    .felt-prize { font-family: 'Bebas Neue', var(--font); letter-spacing: 1px; font-size: min(22px, 2.7cqw) !important; text-align: left;
+                  display: grid; grid-template-columns: auto; column-gap: min(16px, 2cqw); }
+    .felt-prize:empty { display: none; }
+    .felt-prize.two-col { grid-template-columns: auto auto; }
+    #prizePoolDisplay { font-family: 'Bebas Neue', var(--font); letter-spacing: 2px; }
     /* ตำแหน่งดีลเลอร์: ตัวละครดีลเลอร์ (สไตล์เดียวกับไอคอนผู้เล่น) + ป้าย DEALER — แทนปุ่ม D เดิม */
     .dealer-chip {
       position: absolute; left: 50%; top: 90%; transform: translate(-50%, -50%);
@@ -445,6 +470,14 @@
       box-shadow: 0 5px 0 #8a3a03, 0 0 22px rgba(255,140,30,0.45), inset 0 1px 0 rgba(255,255,255,0.4);
     }
     #buyInBtn:hover { background: linear-gradient(180deg, #ffb75c 0%, #f5751c 100%); border-color: #ffe0b0; }
+    /* ปิดรับบายอินแล้ว (หลังหมดเบรค) */
+    #buyInBtn.closed, #buyInBtn.closed:hover {
+      background: linear-gradient(180deg, #555 0%, #2a2a2a 100%); border-color: #777; color: #ccc;
+      box-shadow: 0 4px 0 #111; font-size: 20px; cursor: not-allowed;
+    }
+    .modal-actions button.btn-locked, .modal-actions button.btn-locked:hover {
+      background: linear-gradient(180deg, #555 0%, #2a2a2a 100%); border-color: #777; color: #bbb; box-shadow: 0 4px 0 #111;
+    }
     #buyInBtn:active {
       transform: translateY(4px);
       box-shadow: 0 1px 0 #8a3a03, 0 0 14px rgba(255,140,30,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
@@ -531,6 +564,19 @@
       text-shadow: 0 0 6px #ffd54f; animation: jokerTwinkle 1.8s ease-in-out infinite;
     }
     @keyframes jokerTwinkle { 0%,100% { opacity: .15; transform: translate(-50%,-50%) scale(.6); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.15); } }
+    /* ตัวเลขรางวัล + บนหัวตัวละคร (เจ้าของรางวัลนินจา/โจรสลัด) */
+    .seat .seat-bounty {
+      position: absolute; left: 50%; bottom: calc(100% + min(46px, 5.6cqw)); transform: translateX(-50%);
+      white-space: nowrap; pointer-events: none; z-index: 6; line-height: 1;
+      padding: min(4px, .5cqw) min(9px, 1.1cqw); border-radius: 999px;
+      font: bold min(15px, 1.85cqw) var(--font); color: #1a1300;
+      background: linear-gradient(180deg, #ffe9a3, #d4a63a); border: 1px solid #fff3c4;
+      box-shadow: 0 2px 6px rgba(0,0,0,.6), 0 0 12px rgba(255,215,90,.7);
+      animation: bountyBob 1.6s ease-in-out infinite;
+    }
+    .seat.icon-left .seat-bounty  { left: auto; right: calc(100% + min(22px, 2.7cqw)); bottom: calc(50% + min(26px, 3.2cqw)); transform: translateX(50%); }
+    .seat.icon-right .seat-bounty { left: calc(100% + min(22px, 2.7cqw)); bottom: calc(50% + min(26px, 3.2cqw)); transform: translateX(-50%); }
+    @keyframes bountyBob { 50% { margin-bottom: min(4px, .5cqw); } }
     .seat .seat-badge {
       position: absolute; left: 50%; bottom: max(-15px, -1.85cqw); transform: translateX(-50%);
       width: min(30px, 3.7cqw); height: min(30px, 3.7cqw); pointer-events: none;
@@ -760,9 +806,8 @@
                 </div>
               </div>
             </div>
-            <div class="fb-side">
+            <div class="fb-side fb-info">
               <div class="felt-title">GrandLine Table 88</div>
-              <div class="fb-lab">BLINDS</div>
               <div class="felt-blinds" id="feltBlinds">100 / 200</div>
               <div class="felt-next" id="feltNext">Next: 100 / 300</div>
               <!-- Avg / Players อยู่ฝั่งขวาใต้ Next (ไม่ลงไปชนชิป D ด้านล่าง) -->
@@ -770,6 +815,8 @@
                 <span>Avg <b id="feltAvg">-</b></span>
                 <span>Players <b id="feltPlayers">0 / 0</b></span>
               </div>
+              <!-- รางวัล (ขึ้นพร้อมตอนประกาศรางวัลบนจอหลัก) -->
+              <div class="felt-prize" id="feltPrize"></div>
             </div>
           </div>
         </div>
@@ -778,7 +825,7 @@
       <div id="seats"></div>
     </div>
     <div class="table-actions">
-      <button id="buyInBtn" onclick="if (seats.some(n => !n)) playActionSound('rebuy'); openAddPlayer('register')">💰 Buy in</button>
+      <button id="buyInBtn" onclick="if (regClosed()) { alert('Registration is closed (after the Break)'); return; } if (seats.some(n => !n)) playActionSound('rebuy'); openAddPlayer('register')">💰 Buy in</button>
     </div>
     <button id="toggleCountersBtn" onclick="toggleCounters()">⚙ Settings ▾</button>
   </div>
@@ -932,6 +979,7 @@
     function updateBuyInPrice() {
       buyInPrice = parseNumberInput(document.getElementById("buyInPriceInput"));
       updateDisplay();
+      renderSeats();   // ตัวเลขรางวัล + บนหัวตัวละครเปลี่ยนตาม
     }
 
     function updateStartingStack() {
@@ -1019,7 +1067,69 @@
       return `${mins}:${secs}`;
     }
 
+    /* ปิดรับ Buy in / Re-buy หลังหมดเบรค (เลเวลถัดจาก Break เป็นต้นไป) */
+    const BREAK_IDX = levels.findIndex(l => l.blinds === "Break");
+    const regClosed = () => BREAK_IDX >= 0 && currentLevel > BREAK_IDX;
+    function updateRegUI() {
+      const btn = document.getElementById("buyInBtn");
+      if (!btn) return;
+      const closed = regClosed();
+      if (btn.classList.contains("closed") !== closed && typeof renderSeats === "function") setTimeout(renderSeats, 0);   // สถานะรางวัล + เปลี่ยน → วาดที่นั่งใหม่
+      btn.classList.toggle("closed", closed);
+      btn.textContent = closed ? "🔒 Registration Closed" : "💰 Buy in";
+    }
+
+    /* ----- จำสถานะนาฬิกา (กด F5 / รีเฟรช แล้วไม่เริ่มใหม่) -----
+       เก็บ: เลเวล · เวลาที่เหลือ · หยุดอยู่ไหม · เริ่มเกมแล้วหรือยัง · เวลาต่อเลเวล · เวลาที่บันทึก
+       ตอนเปิดหน้า: ถ้านาฬิกากำลังเดินอยู่ → หักเวลาที่ผ่านไประหว่างปิด/รีเฟรช (ข้ามเลเวลให้ถ้าเกิน) แล้วเดินต่อ */
+    const CLOCK_KEY = "glpc_clock_v1";
+    let clockRestored = false;     // กันไม่ให้ค่าเริ่มต้นทับของที่บันทึกไว้ ก่อนโหลดเสร็จ
+    function saveClock() {
+      if (!clockRestored) return;
+      try {
+        localStorage.setItem(CLOCK_KEY, JSON.stringify({
+          level: currentLevel, timeLeft, paused: isPaused, started: hasStarted, levelMinutes, savedAt: Date.now(),
+        }));
+      } catch (_) {}
+    }
+    function restoreClock() {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem(CLOCK_KEY) || "null"); } catch (_) {}
+      if (s && Number.isInteger(s.level) && s.level >= 0 && s.level < levels.length && s.started) {
+        if (s.levelMinutes) { levelMinutes = s.levelMinutes; applyLevelMinutes(); }
+        currentLevel = s.level;
+        timeLeft = Math.max(0, Math.min(levels[currentLevel].duration, Number(s.timeLeft) || 0));
+        hasStarted = true;
+        isPaused = !!s.paused;
+        if (!isPaused) {
+          let gone = Math.floor((Date.now() - (s.savedAt || Date.now())) / 1000);   // วินาทีที่ผ่านไประหว่างรีเฟรช
+          while (gone > 0) {
+            if (gone < timeLeft) { timeLeft -= gone; gone = 0; }
+            else if (currentLevel < levels.length - 1) { gone -= timeLeft; currentLevel++; timeLeft = levels[currentLevel].duration; }
+            else { timeLeft = 0; gone = 0; }
+          }
+        }
+        warned60 = timeLeft <= 60; warned10 = timeLeft <= 10;   // ไม่เล่นเสียงเตือนซ้ำตอนโหลด
+        clockRestored = true;
+        if (!isPaused) {
+          startTicking();
+          if (warned60 && currentLevel < levels.length - 1) showNextDealer();
+        }
+        // เบราว์เซอร์ไม่ให้เล่นเสียงจนกว่าจะมีการกด → ปลดล็อกเสียงตอนกดครั้งแรกหลังรีเฟรช
+        const unlock = () => {
+          initAudioCtx(); primeAudio(alert60Custom); primeAudio(countdownSound); primeAudio(whistleSound);
+          window.removeEventListener("pointerdown", unlock, true); window.removeEventListener("keydown", unlock, true);
+        };
+        window.addEventListener("pointerdown", unlock, true); window.addEventListener("keydown", unlock, true);
+        return true;
+      }
+      clockRestored = true;
+      return false;
+    }
+
     function updateDisplay() {
+      updateRegUI();
+      saveClock();
       timerDisplay.textContent = formatTime(timeLeft);
       const currentBlinds = levels[currentLevel].blinds;
 
@@ -1118,12 +1228,38 @@
       const fb = document.getElementById("feltBlinds");
       const newText = isBreak ? "☕ Break" : cur;
       if (fb.textContent !== newText || !fb.dataset.fit) {
-        fb.textContent = newText;
+        fb.innerHTML = `<span class="fbn">${newText}</span>`;   // span = ยืดตัวเลขให้สูง (scaleY) โดยไม่กินความกว้าง
         // บลายด์ยาว (เช่น 100,000 / 200,000) → ย่อตัวหนังสือให้กรอบอยู่ในคอลัมน์ขวา
-        fb.style.fontSize = "";
+        fb.style.fontSize = ""; fb.style.height = ""; fb.style.width = "";
         const maxW = fb.parentElement.clientWidth * 0.94;
-        let fs = parseFloat(getComputedStyle(fb).fontSize);
-        while (fb.offsetWidth > maxW && fs > 14) { fs -= 1; fb.style.fontSize = fs + "px"; }
+        // กรอบทุกเลเวลขนาดเท่าตอนเบรค: วัดกรอบของ "☕ Break" (ย่อให้พอดีแบบเดียวกัน) แล้วใช้สูง/กว้างนั้นทุกเลเวล
+        const fitText = (el) => {
+          let s = parseFloat(getComputedStyle(el).fontSize);
+          while (el.offsetWidth > maxW && s > 14) { s -= 1; el.style.fontSize = s + "px"; }
+        };
+        const probe = fb.cloneNode(false);
+        probe.removeAttribute("id");
+        probe.style.cssText = "position:absolute;visibility:hidden;left:-9999px;top:0";
+        probe.innerHTML = `<span class="fbn">☕ Break</span>`;
+        fb.parentElement.appendChild(probe);
+        fitText(probe);
+        const boxH = probe.offsetHeight;
+        probe.remove();
+        fb.style.height = boxH + "px";
+        fb.style.width = maxW + "px";
+        // ตัวเลขเต็มกรอบทุกเลเวล: วัดขนาดตัวอักษรจริง (canvas) แล้วขยายให้เต็มทั้งกว้างและสูงของกรอบ
+        const cs = getComputedStyle(fb);
+        const innerW = fb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const innerH = fb.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const ctx = (window._fitCtx ||= document.createElement("canvas").getContext("2d"));
+        ctx.font = `100px 'Bebas Neue', Kanit, sans-serif`;
+        const m = ctx.measureText(newText);
+        const ls = parseFloat(cs.letterSpacing) || 0;
+        const wPer = (m.width + ls * newText.length) / 100;                              // ความกว้างต่อ 1px ของฟอนต์
+        const hPer = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100 || 0.72;   // ความสูงตัวอักษรจริงต่อ 1px
+        const fsFill = Math.floor(Math.min(innerW * 0.96 / wPer, innerH * 0.86 / hPer));
+        fb.style.fontSize = Math.max(14, fsFill) + "px";
+        fb.style.lineHeight = "1";
         fb.dataset.fit = "1";
       }
       const next = levels[currentLevel + 1];
@@ -1427,6 +1563,7 @@
       tap.textContent = !hasStarted ? "▶ TAP TO START" : "";   // ตอนหยุดมีป้าย PAUSED เดิมอยู่แล้ว
       document.querySelector(".fb-ring").classList.toggle("paused", isPaused);
       updateFeltClock();
+      saveClock();   // จำสถานะหยุด/เล่น (รีเฟรชแล้วยังหยุดอยู่)
     }
 
     function nextLevel() {
@@ -1535,6 +1672,8 @@
       buyInLog[k].count++;
       buyInLog[k].outAt = null;          // กลับเข้าโต๊ะ → ยังไม่ออก
       if (!buyInLog[k].firstIn) buyInLog[k].firstIn = Date.now();
+      // เคยเป็นนินจา/โจรสลัดที่ออกไปแล้ว แต่ซื้อกลับเข้ามาใหม่ → สละสิทธิ์รางวัล + (ถ้าได้นินจา/โจรสลัดอีกแล้วออกใหม่ จะได้สิทธิ์คืน)
+      if (buyInLog[k].grpOutAt) buyInLog[k].grpForfeit = true;
     }
     // บันทึกเวลาที่ผู้เล่นออกจากโต๊ะ (Seat Open) ใช้เรียงลำดับในรายงาน
     function logOut(name) {
@@ -1555,7 +1694,43 @@
       buyInLog[nk].outAt = null;                                   // คนที่แก้ชื่อยังนั่งอยู่
       const fi = [buyInLog[nk].firstIn, old.firstIn].filter(Boolean);
       buyInLog[nk].firstIn = fi.length ? Math.min(...fi) : null;
+      const go = [buyInLog[nk].grpOutAt, old.grpOutAt].filter(Boolean);
+      buyInLog[nk].grpOutAt = go.length ? Math.max(...go) : null;
     }
+
+    /* ----- รางวัล + (1 บายอิน) : นินจา/โจรสลัด "ตัวสุดท้าย" -----
+       จดเวลาทุกครั้งที่ตัวละครกลุ่มนินจา/โจรสลัดออกจากโต๊ะ (Seat Open หรือ Re-buy ที่เปลี่ยนตัวใหม่)
+       ผู้ได้รางวัล + = คนที่ตัวนินจา/โจรสลัดของเขาออกเป็นคนล่าสุด และตอนนี้บนโต๊ะไม่มีนินจา/โจรสลัดเหลือแล้ว
+       (ถ้ายังมีนินจา/โจรสลัดนั่งอยู่ = ยังไม่มีใครได้) */
+    const isBountyGroup = av => { const g = seatGroup(av); return g === "ninja" || g === "pirate"; };
+    function logGroupOut(name, av) {
+      if (!name || !isBountyGroup(av)) return;
+      const k = name.toLowerCase();
+      if (!buyInLog[k]) buyInLog[k] = { name, count: 0 };
+      // นับสิทธิ์รางวัล + เฉพาะตัวที่ถูกกำจัด "หลังปิดบายอิน" (หลังหมดเบรค) เท่านั้น
+      if (!regClosed()) return;
+      buyInLog[k].grpOutAt = Date.now();
+      buyInLog[k].grpForfeit = false;
+    }
+    /* สถานะรางวัล +:
+         { state: "pending" }            ยังมีนินจา/โจรสลัดนั่งอยู่ → ยังไม่ตัดสิน
+         { state: "player", holder }     นินจา/โจรสลัดคนสุดท้ายที่ออก (ข้ามคนที่ซื้อกลับเข้ามาใหม่ = สละสิทธิ์ → ไปคนก่อนหน้า)
+         { state: "champion" }           ไม่มีใครมีสิทธิ์ → รางวัลตกเป็นของแชมป์ (อันดับ 1) */
+    function bountyStatus() {
+      if (!regClosed()) return { state: "open" };                                   // ยังไม่ปิดบายอิน → ยังไม่เริ่มนับ
+      const alive = seats.map((n, i) => (n && isBountyGroup(seatAvatars[i])) ? n : null).filter(Boolean);
+      if (alive.length > 1) return { state: "pending" };                           // นินจา/โจรสลัดยังเหลือหลายคน
+      if (alive.length === 1) {                                                    // เหลือคนเดียว (ยังอยู่ในเกม) → ได้รางวัลเลย
+        const n = alive[0], k = n.toLowerCase();
+        return { state: "player", holder: buyInLog[k] || { name: n }, alive: true };
+      }
+      let best = null;
+      Object.values(buyInLog).forEach(r => {
+        if (r.grpOutAt && !r.grpForfeit && (!best || r.grpOutAt > best.grpOutAt)) best = r;
+      });
+      return best ? { state: "player", holder: best } : { state: "champion" };
+    }
+    function bountyHolder() { const s = bountyStatus(); return s.state === "player" ? s.holder : null; }
 
     /* ตำแหน่งที่นั่งรอบโต๊ะ: แบ่งระยะ "ตามเส้นขอบโต๊ะ" ให้ห่างเท่ากันทุกช่อง
        โต๊ะเป็นทรงแคปซูล (เส้นตรงบน-ล่าง + ครึ่งวงกลมซ้าย-ขวา) มี 10 ช่อง = D + Seat 1..9
@@ -2141,6 +2316,8 @@
       const dealerEl = document.querySelector(".poker-table > .dealer-chip");
       Object.assign(dealerEl.style, dealerPos());
       if (!dealerEl.firstChild) dealerEl.innerHTML = dealerHtml();
+      const bStat = bountyAmount() > 0 ? bountyStatus() : null;
+      const bountyHere = bStat && bStat.state === "player" ? bStat.holder.name : null;
       seats.forEach((name, i) => {
         const btn = document.createElement("button");
         btn.className = "seat " + (name ? "taken" : "empty");
@@ -2156,6 +2333,9 @@
 
         btn.append(nm, no);   // ชื่ออยู่บน, Seat อยู่ล่าง
         if (name) btn.insertAdjacentHTML("afterbegin", avatarSvg(seatAvatars[i]));   // ตัวละครด้านนอกโต๊ะ
+        // รางวัล + : ถ้าคนนี้เป็นเจ้าของรางวัลนินจา/โจรสลัด (ยังนั่งอยู่) → ขึ้นตัวเลขรางวัลบนหัวตัวละคร
+        if (name && bountyHere && bountyHere.toLowerCase() === name.toLowerCase())
+          btn.insertAdjacentHTML("beforeend", `<span class="seat-bounty">💰 +${bountyAmount().toLocaleString()}</span>`);
         // กรอบพิเศษ (แบบ F2): ได้ตัวละครกลุ่มโจรสลัด/นินจา → ขอบสีกลุ่ม + ตราใต้วง
         const grp = name ? seatGroup(seatAvatars[i]) : null;
         if (grp) {
@@ -2395,6 +2575,7 @@
              "remain"   = นั่งเพิ่มโดยไม่นับ Register (ไว้แก้ตัวเลข)
        seatIndex: ระบุที่นั่ง (กดจากที่นั่งว่าง) / null = สุ่มตอนยืนยัน */
     function openAddPlayer(mode, seatIndex = null) {
+      if (mode === "register" && regClosed()) { alert("Registration is closed (after the Break)"); return; }
       if (!seats.some(n => !n)) { alert(`Table is full (${SEAT_COUNT} seats)`); return; }
 
       const nameBox = makeNameInput();
@@ -2514,7 +2695,11 @@
          อันดับของคนที่จบแล้ว = คนที่ยังเหลือ + ลำดับการออก (ออกล่าสุด = อันดับดีที่สุดในกลุ่มที่จบ)
          คนที่ยังนั่งอยู่ยังไม่รู้อันดับ ยกเว้นเหลือคนเดียว = อันดับ 1 */
       const prizes = computePrizes().filter(p => p.total > 0);
-      const prizePool = prizes.reduce((s, p) => s + p.total, 0);
+      const plus = bountyAmount();                       // รางวัล + (1 บายอิน) ของนินจา/โจรสลัดตัวสุดท้าย
+      const bStat = plus > 0 ? bountyStatus() : { state: "none" };
+      const holder = bStat.state === "player" ? bStat.holder : null;
+      const toChamp = bStat.state === "champion";        // ไม่มีใครมีสิทธิ์ → บวกให้อันดับ 1
+      const prizePool = prizes.reduce((s, p) => s + p.total, 0) + plus;
       const medals = ["🥇", "🥈", "🥉"];
       const placeOf = new Map();
       rowsAll.filter(r => seatOf(r.name) < 0 && r.outAt)
@@ -2523,7 +2708,10 @@
       if (remain === 1) rowsAll.forEach(r => { if (seatOf(r.name) >= 0) placeOf.set(r, 1); });
       const prizeCell = r => {
         const p = placeOf.get(r);
-        if (p && prizes[p - 1]) return `<span class="prize-win">${medals[p - 1]} ${prizes[p - 1].total.toLocaleString()}</span>`;
+        const parts = [];
+        if (p && prizes[p - 1]) parts.push(`<span class="prize-win">${medalHtml(p - 1)}${(prizes[p - 1].total + (p === 1 && toChamp ? plus : 0)).toLocaleString()}</span>`);
+        if (holder && r === holder) parts.push(`<span class="prize-win">🥷🏴‍☠️ +${plus.toLocaleString()}</span>`);
+        if (parts.length) return parts.join(" ");
         if (seatOf(r.name) >= 0) return `<span class="st-out">—</span>`;
         return "";
       };
@@ -2536,7 +2724,13 @@
            <div><small>Unique Players</small><b>${rowsAll.length}</b></div>
            ${prizePool > 0 ? `<div class="prize-box"><small>Total Prize</small><b>${prizePool.toLocaleString()}</b></div>` : ""}
          </div>
-         ${prizePool > 0 ? `<div class="report-payouts">Payouts: ${prizes.map((p, k) => `${medals[k]} <b>${p.total.toLocaleString()}</b>`).join(" · ")}</div>` : ""}
+         ${prizePool > 0 ? `<div class="report-payouts">Payouts: ${prizes.map((p, k) => `${medalHtml(k)}<b>${p.total.toLocaleString()}</b>`).join(" · ")}`
+           + (plus > 0 ? ` · Last Ninja/Pirate <b>+${plus.toLocaleString()}</b> → ${
+               holder ? `<b>${esc(showName(holder.name))}</b>`
+               : toChamp ? `<b>🥇 Champion</b> <span style="color:#999">(no eligible Ninja/Pirate)</span>`
+               : bStat.state === "open" ? `<span style="color:#999">counts after registration closes (after Break)</span>`
+               : `<span style="color:#999">still on the table</span>`}` : "")
+           + `</div>` : ""}
          <div class="report-sort">
            <span>Sort by:</span>
            ${REPORT_SORTS.map(s => `<button type="button" data-sort="${s.id}">${s.label}</button>`).join("")}
@@ -2618,6 +2812,7 @@
         if (sel.value === "") return modalError("Please select a player");
         playActionSound("seatOpen");                   // เสียงยืนยัน Seat Open
         logOut(seats[parseInt(sel.value, 10)]);      // จดเวลาที่ออก (ใช้ในรายงาน)
+        logGroupOut(seats[parseInt(sel.value, 10)], seatAvatars[parseInt(sel.value, 10)]);   // นินจา/โจรสลัดออก (รางวัล +)
         seats[parseInt(sel.value, 10)] = null;
         seatAvatars[parseInt(sel.value, 10)] = 0;
         saveSeats();
@@ -2665,7 +2860,9 @@
         body: [makeLabel("Name (English only)"), nameBox,
                ...(avatarPick ? [makeLabel("Character"), avatarPick] : [])],
         actions: [
-          { label: "🔁 Re-buy", cls: "btn-blue btn-left btn-big", onClick: () => { playActionSound("rebuy"); openRebuy(i); return false; } },   // เสียงเงินดังตอนกดปุ่ม Re-buy แรก
+          regClosed()   // หลังหมดเบรค: Re-buy ไม่ได้
+            ? { label: "🔒 Re-buy", cls: "btn-locked btn-left btn-big", onClick: () => { modalError("Re-buy is closed (after the Break)"); return false; } }
+            : { label: "🔁 Re-buy", cls: "btn-blue btn-left btn-big", onClick: () => { playActionSound("rebuy"); openRebuy(i); return false; } },   // เสียงเงินดังตอนกดปุ่ม Re-buy แรก
           { label: "Seat Open", cls: "btn-danger btn-big", onClick: () => { openBustPlayer(i); return false; } },
           { br: true },   // แถวล่าง: Move / Cancel / Save
           { label: "Move", cls: "btn-gold btn-small", onClick: () => { openMoveSeat(i); return false; } },
@@ -2678,12 +2875,13 @@
 
     /* Re-buy: ยืนยันก่อน → ลุกจากที่เดิม แล้วไฟหมุนสุ่มที่นั่งใหม่ (ชื่อเดิม ตัวละครเดิม) · Register +1 */
     function openRebuy(i) {
+      if (regClosed()) { alert("Re-buy is closed (after the Break)"); return; }
       const name = seats[i];
       const av = seatAvatars[i];
       const info = document.createElement("div");
       info.style.cssText = "font-size:17px;line-height:1.7;color:#ddd";
       info.innerHTML = `<b style="color:#7fc4ff">${showName(name)}</b> (Seat ${i + 1}) will leave this seat<br>`
-        + `and get a new random seat + new character · <b style="color:#FFEB3B">Register +1</b>`;
+        + `and get a new random seat + ${isBountyGroup(av) ? "the same character" : "new character"} · <b style="color:#FFEB3B">Register +1</b>`;
 
       openModal({
         title: "🔁 Re-buy?",
@@ -2696,7 +2894,8 @@
     }
 
     function startRebuySpin(i, name, av) {
-      seats[i] = null;                    // ลุกจากที่เดิมก่อน (ที่เดิมก็มีสิทธิ์ถูกสุ่มได้)
+      // นินจา/โจรสลัด Re-buy ได้ตัวเดิมเสมอ (ยังอยู่บนโต๊ะ → ไม่นับว่าถูกกำจัด)
+      seats[i] = null;                   // ลุกจากที่เดิมก่อน (ที่เดิมก็มีสิทธิ์ถูกสุ่มได้)
       seatAvatars[i] = 0;
       const picker = makeSeatPicker(null, true, true);
       openModal({ title: `🔁 Re-buy — ${showName(name)}`, sub: "Drawing a new seat...", body: [picker], actions: [] });
@@ -2705,6 +2904,7 @@
         let newAv = randomAvatar();
         for (let t = 0; t < 20 && newAv === av; t++) newAv = randomAvatar();
         if (isJokerName(name)) newAv = pickJoker();   // รหัสลับ 456 → Joker เสมอ
+        else if (isBountyGroup(av)) newAv = av;        // นินจา/โจรสลัด → ได้ตัวละครเดิมเสมอ
         seats[idx] = name;
         seatAvatars[idx] = newAv;
         buyIn++;
@@ -2763,6 +2963,8 @@
     }
 
     function updatePrizePool() {
+      const fpEl = document.getElementById("feltPrize");
+      if (fpEl) fpEl.innerHTML = "";               // ยังไม่ถึงเวลาประกาศ → ไม่แสดงบนโต๊ะ
       const blindsValue = levels[currentLevel].blinds;
       if (!blindsValue.includes(" / ")) {
         prizePoolDisplay.style.display = "none";
@@ -2777,46 +2979,80 @@
 
       prizePoolDisplay.style.display = "block";
 
-      const medals = ["🥇", "🥈", "🥉"];
-      prizePoolDisplay.innerHTML = computePrizes().map((p, k) =>
-        p.bonus
-          ? `${medals[k]} ${p.base.toLocaleString()} + ${p.bonus.toLocaleString()} = ${p.total.toLocaleString()}`
-          : `${medals[k]} ${p.base.toLocaleString()}`
-      ).join("<br>");
+      // รางวัลอันดับ แล้วปิดท้ายด้วย "+ 1 บายอิน" (ของนินจา/โจรสลัดตัวสุดท้าย) เช่น 🥇 1,800 + 200
+      const lines = computePrizes().map((p, k) => `${medalHtml(k)}${p.base.toLocaleString()}`);
+      // (ไม่แสดง "+ 1 บายอิน" ของนินจา/โจรสลัดบนจอแล้ว — ดูได้ที่ป้ายบนหัวตัวละครและในรายงาน)
+      prizePoolDisplay.innerHTML = lines.join("<br>");
+      const fp = document.getElementById("feltPrize");   // แสดงบนโต๊ะด้วย (ใต้ Avg / Players)
+      if (fp) {   // บนโต๊ะ: เกิน 2 บรรทัด → จัดเป็น 2 คอลัมน์ ประหยัดความสูง
+        fp.innerHTML = lines.map(l => `<span>${l}</span>`).join("");
+        fp.classList.toggle("two-col", lines.length > 2);
+      }
     }
 
     /* คำนวณรางวัลตามอันดับ (ใช้ทั้งบนจอและในหน้ารายงาน) → [{ base, bonus, total }, ...] อันดับ 1, 2, 3
-       ≤15 คน: จ่าย 1 อันดับ · 16–23 คน: 2 อันดับ (70/30) · 24+ คน: 3 อันดับ (50/30/20) */
-    function computePrizes() {
-      const bookingBonus = calculateBookingBonus(); // เงินสุทธิต่อคนหลังหัก rake
-      const totalPrize = Math.floor(bookingBonus * Math.max(0, buyIn - 2));
-      const bonus2 = bookingBonus * 2;
-      const P = (base, bonus) => ({ base, bonus, total: base + bonus });
+       รางวัลรวม = เงินสุทธิ × จำนวนบายอิน · แบ่งเป็น
+         - รางวัลอันดับ = เงินสุทธิ × (บายอิน − 1) → ≤15 คน: 1 อันดับ · 16–23 คน: 70/30 · 24+ คน: 50/30/20
+         - รางวัล + (1 บายอิน) = ของนินจา/โจรสลัดตัวสุดท้ายที่ถูกกำจัด (ดู bountyAmount / bountyHolder) — ไม่รวมในอันดับ
+       เช่น บายอิน 10 คน คนละ 200 → รวม 2,000 = 🥇 1,800 + 200 */
+    function bountyAmount() { return buyIn > 0 ? calculateBookingBonus() : 0; }
 
-      if (buyIn <= 15) {
-        const firstPrize = Math.round(totalPrize / 100) * 100;
-        return [P(firstPrize, bonus2)];
-      }
+    /* เหรียญรางวัล (วาดด้วย SVG แทนอีโมจิ) — ทอง/เงิน/ทองแดง + ริบบิ้น + เลขอันดับฟอนต์ Bebas Neue ให้เข้ากับตัวเลขบลายด์ */
+    const MEDAL_COLORS = [
+      { hi: "#fff1b0", mid: "#f2c94c", lo: "#b8860b", edge: "#7a5a00", rib: ["#c62828", "#8e0000"] },   // 1 ทอง
+      { hi: "#ffffff", mid: "#cfd6dd", lo: "#8a949e", edge: "#5a636b", rib: ["#1f4f9a", "#123166"] },   // 2 เงิน
+      { hi: "#ffd9b0", mid: "#d98b4a", lo: "#8a4a1c", edge: "#5e300f", rib: ["#2e7d32", "#1b5e20"] },   // 3 ทองแดง
+    ];
+    function medalHtml(k) {
+      const c = MEDAL_COLORS[k] || MEDAL_COLORS[0], id = "mdl" + k;
+      return `<svg class="medal" viewBox="0 0 24 30" aria-label="#${k + 1}"><defs>`
+        + `<radialGradient id="${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${c.hi}"/><stop offset=".55" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.lo}"/></radialGradient></defs>`
+        + `<path d="M6 0h5l3.2 11H9.2z" fill="${c.rib[0]}"/><path d="M18 0h-5l-3.2 11h5z" fill="${c.rib[1]}"/>`
+        + `<circle cx="12" cy="19" r="10" fill="url(#${id})" stroke="${c.edge}" stroke-width="1"/>`
+        + `<circle cx="12" cy="19" r="7.4" fill="none" stroke="${c.hi}" stroke-opacity=".75" stroke-width=".9"/>`
+        + `<text x="12" y="23.6" text-anchor="middle" font-family="'Bebas Neue', Arial, sans-serif" font-size="12.5" fill="${c.edge}">${k + 1}</text></svg>`;
+    }
+    function computePrizes() {
+      const net = calculateBookingBonus(); // เงินสุทธิต่อคนหลังหัก rake
+      const totalPrize = Math.floor(net * Math.max(0, buyIn - 1));
+      const P = base => ({ base, bonus: 0, total: base });
+
+      if (buyIn <= 15) return [P(Math.round(totalPrize / 100) * 100)];
       if (buyIn <= 23) {
         let firstPrize = Math.round(totalPrize * 0.70 / 100) * 100;
         const secondPrize = Math.round(totalPrize * 0.30 / 100) * 100;
         firstPrize += totalPrize - (firstPrize + secondPrize);
-        const bonusSplit = Math.floor(bonus2 / 2);
-        return [P(firstPrize, bonusSplit), P(secondPrize, bonusSplit)];
+        return [P(firstPrize), P(secondPrize)];
       }
       let firstPrize = Math.round(totalPrize * 0.5 / 100) * 100;
       const secondPrize = Math.round(totalPrize * 0.3 / 100) * 100;
       const thirdPrize = Math.round(totalPrize * 0.2 / 100) * 100;
       firstPrize += totalPrize - (firstPrize + secondPrize + thirdPrize);
-      return [P(firstPrize, bonus2), P(secondPrize, 0), P(thirdPrize, 0)];
+      return [P(firstPrize), P(secondPrize), P(thirdPrize)];
     }
 
     formatInitialValues();
     applyLevelMinutes();                         // เวลาต่อเลเวลเริ่มที่ 20 นาที
     timeLeft = levels[currentLevel].duration;
     isPaused = true;                             // เปิดหน้ามา: หยุดรอ กด Play เพื่อเริ่ม
+    restoreClock();                              // ถ้าเคยเริ่มเกมไว้ (รีเฟรช/F5) → กลับมาที่เลเวลและเวลาเดิม
     updatePauseUI();
     updateDisplay();
+    renderSeats();
+
+    // ตัวเลขบลายด์ต้องคำนวณขนาดใหม่หลังฟอนต์ Bebas Neue โหลดเสร็จ (ตอนรีเฟรชฟอนต์ยังไม่มา → วัดจากฟอนต์สำรองแล้วตัวเล็ก)
+    // และทุกครั้งที่ย่อ/ขยายหน้าต่าง
+    function refitBlinds() {
+      const fb = document.getElementById("feltBlinds");
+      if (fb) { fb.dataset.fit = ""; updateDisplay(); }
+    }
+    if (document.fonts) {
+      document.fonts.load("40px 'Bebas Neue'").then(refitBlinds).catch(() => {});
+      document.fonts.ready.then(refitBlinds);
+    }
+    window.addEventListener("load", refitBlinds);
+    let refitTimer = null;
+    window.addEventListener("resize", () => { clearTimeout(refitTimer); refitTimer = setTimeout(refitBlinds, 150); });
   </script>
 
 </body>
